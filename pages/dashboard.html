@@ -5,17 +5,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard | Fintrack</title>
   <link rel="icon" href="data:,">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/components.css">
   <link rel="stylesheet" href="../css/dashboard.css">
   <link rel="stylesheet" href="../css/responsive.css">
 </head>
-<body>
-  <h1>Dashboard</h1>
+<body data-page="dashboard" data-title="Dashboard">
+
+  <div class="app">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main">
+      <header id="navbar" class="navbar"></header>
+
+      <main class="content">
+        <p>Isi dashboard akan dibuat di Tahap 3.</p>
+      </main>
+    </div>
+  </div>
 
   <script src="../js/utils.js"></script>
   <script src="../js/storage.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/navbar.js"></script>
   <script src="../js/main.js"></script>
   <script src="../js/dashboard.js"></script>
 </body>
