@@ -272,3 +272,29 @@ th.actions, td.actions {
   font-size: 28px;
   margin-bottom: 8px;
 }
+
+/* filter */
+.filter-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
+  gap: 14px;
+  align-items: end;
+}
+
+.filter-grid .form-group {
+  margin-bottom: 0;
+}
+
+.filter-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.result-count {
+  font-size: 14px;
+  color: var(--text-muted);
+}
