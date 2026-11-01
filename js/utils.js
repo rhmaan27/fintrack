@@ -54,9 +54,12 @@ function showToast(message, type) {
 
 // mencegah teks yang diketik pengguna dibaca sebagai HTML
 function escapeHTML(text) {
-  const div = document.createElement("div");
-  div.textContent = text;
-  return div.innerHTML;
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 // rumus keuangan
@@ -138,5 +141,23 @@ function formatChartLabel(key, byDay) {
   return new Date(parts[0], parts[1] - 1, 1).toLocaleDateString("id-ID", {
     month: "short",
     year: "numeric"
+  });
+}
+
+// tanggal hari ini dalam format YYYY-MM-DD
+function getToday() {
+  const now = new Date();
+  return now.getFullYear() + "-" +
+    String(now.getMonth() + 1).padStart(2, "0") + "-" +
+    String(now.getDate()).padStart(2, "0");
+}
+
+// untuk mengurutkan transaksi dari yang terbaru
+function sortByNewest(transactions) {
+  return transactions.slice().sort(function (a, b) {
+    if (a.transaction_date !== b.transaction_date) {
+      return b.transaction_date.localeCompare(a.transaction_date);
+    }
+    return b.created_at.localeCompare(a.created_at);
   });
 }

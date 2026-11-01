@@ -43,3 +43,10 @@ function getCategoryName(categoryId) {
   });
   return category ? category.name : "Tanpa kategori";
 }
+
+// ID baru = ID terbesar yang ada + 1
+function getNextId(items) {
+  return items.reduce(function (max, item) {
+    return Math.max(max, item.id);
+  }, 0) + 1;
+}
