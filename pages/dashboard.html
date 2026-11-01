@@ -22,8 +22,74 @@
       <header id="navbar" class="navbar"></header>
 
       <main class="content">
-        <p>Isi dashboard akan dibuat di Tahap 3.</p>
+        <section class="card">
+            <h2>Uji komponen</h2>
+            <div class="btn-row">
+            <button class="btn btn-primary">Tambah</button>
+            <button class="btn btn-secondary">Batal</button>
+            <button class="btn btn-danger">Hapus</button>
+            <button class="btn btn-primary" onclick="openModal('demo-modal')">Buka modal</button>
+            <button class="btn btn-secondary" onclick="showToast('Data berhasil disimpan')">Tes notifikasi</button>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Contoh tabel</h2>
+            <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Judul</th>
+                    <th>Jenis</th>
+                    <th class="amount">Nominal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>1 November 2026</td>
+                    <td>Makan Siang</td>
+                    <td><span class="badge badge-expense"><i class="fa-solid fa-arrow-down"></i> Expense</span></td>
+                    <td class="amount text-expense">Rp 25.000</td>
+                </tr>
+                <tr>
+                    <td>1 November 2026</td>
+                    <td>Uang Saku</td>
+                    <td><span class="badge badge-income"><i class="fa-solid fa-arrow-up"></i> Income</span></td>
+                    <td class="amount text-income">Rp 500.000</td>
+                </tr>
+                </tbody>
+            </table>
+            </div>
+        </section>
       </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="demo-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+        <div class="modal-header">
+        <h2 id="demo-modal-title">Contoh Form</h2>
+        <button class="modal-close" onclick="closeModal('demo-modal')" aria-label="Tutup">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+        </div>
+
+        <div class="form-group">
+        <label for="demo-judul">Judul</label>
+        <input type="text" id="demo-judul" placeholder="Contoh: Makan siang">
+        </div>
+
+        <div class="form-group">
+        <label for="demo-nominal">Nominal</label>
+        <input type="number" id="demo-nominal" placeholder="25000">
+        <span class="form-error">Contoh pesan validasi</span>
+        </div>
+
+        <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeModal('demo-modal')">Batal</button>
+        <button class="btn btn-primary" onclick="closeModal('demo-modal'); showToast('Data berhasil disimpan')">Simpan</button>
+        </div>
     </div>
   </div>
 
