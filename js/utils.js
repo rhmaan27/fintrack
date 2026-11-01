@@ -51,3 +51,54 @@ function showToast(message, type) {
     toast.remove();
   }, 3000);
 }
+
+// mencegah teks yang diketik pengguna dibaca sebagai HTML
+function escapeHTML(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// rumus keuangan
+function calculateTotal(transactions, type) {
+  return transactions
+    .filter(function (item) { return item.type === type; })
+    .reduce(function (total, item) { return total + item.amount; }, 0);
+}
+
+function calculateBalance(transactions) {
+  return calculateTotal(transactions, "income") - calculateTotal(transactions, "expense");
+}
+
+// untuk ambil awalan "2026-11" dari sebuah tanggal
+function getMonthPrefix(date) {
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+}
+
+// memfilter transaksi berdasarkan periode
+function filterByPeriod(transactions, period) {
+  const now = new Date();
+
+  if (period === "this-month") {
+    const prefix = getMonthPrefix(now);
+    return transactions.filter(function (item) {
+      return item.transaction_date.startsWith(prefix);
+    });
+  }
+
+  if (period === "last-month") {
+    const prefix = getMonthPrefix(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    return transactions.filter(function (item) {
+      return item.transaction_date.startsWith(prefix);
+    });
+  }
+
+  if (period === "this-year") {
+    const prefix = String(now.getFullYear()) + "-";
+    return transactions.filter(function (item) {
+      return item.transaction_date.startsWith(prefix);
+    });
+  }
+
+  return transactions; // "all"
+}

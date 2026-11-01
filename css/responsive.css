@@ -66,4 +66,12 @@
     padding: 10px;
     white-space: nowrap;
   }
+
+    .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+    .balance-amount {
+    font-size: 28px;
+  }
 }

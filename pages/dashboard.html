@@ -22,82 +22,74 @@
       <header id="navbar" class="navbar"></header>
 
       <main class="content">
-        <section class="card">
-            <h2>Uji komponen</h2>
-            <div class="btn-row">
-            <button class="btn btn-primary">Tambah</button>
-            <button class="btn btn-secondary">Batal</button>
-            <button class="btn btn-danger">Hapus</button>
-            <button class="btn btn-primary" onclick="openModal('demo-modal')">Buka modal</button>
-            <button class="btn btn-secondary" onclick="showToast('Data berhasil disimpan')">Tes notifikasi</button>
+        <div class="page-toolbar">
+            <p class="text-muted">Ringkasan keuangan pribadi kamu</p>
+            <div class="period-filter">
+            <label for="period-filter">Periode</label>
+            <select id="period-filter">
+                <option value="all" selected>Semua waktu</option>
+                <option value="this-month">Bulan ini</option>
+                <option value="last-month">Bulan lalu</option>
+                <option value="this-year">Tahun ini</option>
+            </select>
+            </div>
+        </div>
+
+        <section class="balance-card">
+            <p class="balance-label">Total Saldo</p>
+            <p class="balance-amount" id="total-balance">Rp 0</p>
+            <p class="balance-period" id="period-label"></p>
+        </section>
+
+        <section class="summary-grid">
+            <div class="card summary-card">
+            <div class="summary-icon income"><i class="fa-solid fa-arrow-trend-up"></i></div>
+            <div>
+                <p class="summary-label">Total Pemasukan</p>
+                <p class="summary-value text-income" id="total-income">Rp 0</p>
+            </div>
+            </div>
+            <div class="card summary-card">
+            <div class="summary-icon expense"><i class="fa-solid fa-arrow-trend-down"></i></div>
+            <div>
+                <p class="summary-label">Total Pengeluaran</p>
+                <p class="summary-value text-expense" id="total-expense">Rp 0</p>
+            </div>
             </div>
         </section>
 
         <section class="card">
-            <h2>Contoh tabel</h2>
-            <div class="table-wrapper">
+            <h2>Transaksi Terbaru</h2>
+            <div class="table-wrapper" id="recent-table">
             <table>
                 <thead>
                 <tr>
                     <th>Tanggal</th>
                     <th>Judul</th>
+                    <th>Kategori</th>
                     <th>Jenis</th>
                     <th class="amount">Nominal</th>
                 </tr>
                 </thead>
-                <tbody>
-                <tr>
-                    <td>1 November 2026</td>
-                    <td>Makan Siang</td>
-                    <td><span class="badge badge-expense"><i class="fa-solid fa-arrow-down"></i> Expense</span></td>
-                    <td class="amount text-expense">Rp 25.000</td>
-                </tr>
-                <tr>
-                    <td>1 November 2026</td>
-                    <td>Uang Saku</td>
-                    <td><span class="badge badge-income"><i class="fa-solid fa-arrow-up"></i> Income</span></td>
-                    <td class="amount text-income">Rp 500.000</td>
-                </tr>
-                </tbody>
+                <tbody id="recent-body"></tbody>
             </table>
             </div>
+            <div class="empty-state" id="recent-empty" hidden>
+            <i class="fa-regular fa-folder-open"></i>
+            <p>Belum ada transaksi pada periode ini.</p>
+            </div>
         </section>
-      </main>
+        </main>
     </div>
   </div>
 
-  <div class="modal-overlay" id="demo-modal">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
-        <div class="modal-header">
-        <h2 id="demo-modal-title">Contoh Form</h2>
-        <button class="modal-close" onclick="closeModal('demo-modal')" aria-label="Tutup">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-        </div>
-
-        <div class="form-group">
-        <label for="demo-judul">Judul</label>
-        <input type="text" id="demo-judul" placeholder="Contoh: Makan siang">
-        </div>
-
-        <div class="form-group">
-        <label for="demo-nominal">Nominal</label>
-        <input type="number" id="demo-nominal" placeholder="25000">
-        <span class="form-error">Contoh pesan validasi</span>
-        </div>
-
-        <div class="modal-actions">
-        <button class="btn btn-secondary" onclick="closeModal('demo-modal')">Batal</button>
-        <button class="btn btn-primary" onclick="closeModal('demo-modal'); showToast('Data berhasil disimpan')">Simpan</button>
-        </div>
-    </div>
-  </div>
-
-  <script src="../js/utils.js"></script>
-  <script src="../js/storage.js"></script>
-  <script src="../components/sidebar.js"></script>
-  <script src="../components/navbar.js"></script>
-  <script src="../js/main.js"></script>
-  <script src="../js/dashboard.js"></script>
+    <script src="../js/utils.js"></script>
+    <script src="../data/mock-data.js"></script>
+    <script src="../js/storage.js"></script>
+    <script src="../components/sidebar.js"></script>
+    <script src="../components/navbar.js"></script>
+    <script src="../js/main.js"></script>
+    <script src="../js/dashboard.js"></script>
+    
 </body>
 </html>
