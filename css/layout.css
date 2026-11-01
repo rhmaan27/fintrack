@@ -121,3 +121,31 @@
   max-width: 1200px;
   padding: 28px;
 }
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* tombol menu disembunyikan di desktop, ditampilkan lewat responsive.css */
+.menu-toggle {
+  display: none;
+  width: 40px;
+  height: 40px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--navy);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.menu-toggle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.sidebar-overlay {
+  display: none;
+}
