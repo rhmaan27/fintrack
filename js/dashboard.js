@@ -17,6 +17,9 @@ function renderDashboard() {
   document.getElementById("period-label").textContent = "Periode: " + periodLabel;
 
   renderRecentTransactions(transactions);
+
+  renderRecentTransactions(transactions);
+  renderChart(transactions, period);
 }
 
 function renderRecentTransactions(transactions) {
@@ -63,4 +66,88 @@ function renderRecentTransactions(transactions) {
       </tr>
     `;
   }).join("");
+}
+
+let financeChart = null;
+
+function renderChart(transactions, period) {
+  const container = document.getElementById("chart-container");
+  const empty = document.getElementById("chart-empty");
+
+  // kalau Chart.js gagal dimuat (misalnya tanpa internet)
+  if (typeof Chart === "undefined") {
+    container.hidden = true;
+    empty.hidden = false;
+    empty.querySelector("p").textContent = "Grafik tidak dapat dimuat. Periksa koneksi internet.";
+    return;
+  }
+
+  // hapus grafik lama sebelum menggambar yang baru
+  if (financeChart) {
+    financeChart.destroy();
+    financeChart = null;
+  }
+
+  if (transactions.length === 0) {
+    container.hidden = true;
+    empty.hidden = false;
+    return;
+  }
+
+  container.hidden = false;
+  empty.hidden = true;
+
+  const data = getChartData(transactions, period);
+
+  Chart.defaults.font.family = '"Inter", system-ui, -apple-system, "Segoe UI", sans-serif';
+  Chart.defaults.color = "#667789";
+
+  financeChart = new Chart(document.getElementById("finance-chart"), {
+    type: "bar",
+    data: {
+      labels: data.labels,
+      datasets: [
+        {
+          label: "Pemasukan",
+          data: data.income,
+          backgroundColor: "#3D8B70",
+          borderRadius: 4
+        },
+        {
+          label: "Pengeluaran",
+          data: data.expense,
+          backgroundColor: "#C96B6B",
+          borderRadius: 4
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: "top" },
+        tooltip: {
+          callbacks: {
+            label: function (context) {
+              return context.dataset.label + ": " + formatRupiah(context.parsed.y);
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false }
+        },
+        y: {
+          beginAtZero: true,
+          grid: { color: "#DCE4EC" },
+          ticks: {
+            callback: function (value) {
+              return new Intl.NumberFormat("id-ID", { notation: "compact" }).format(value);
+            }
+          }
+        }
+      }
+    }
+  });
 }

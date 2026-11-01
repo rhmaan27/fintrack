@@ -102,3 +102,41 @@ function filterByPeriod(transactions, period) {
 
   return transactions; // "all"
 }
+
+// mengelompokkan transaksi per hari (periode 1 bulan) atau per bulan
+function getChartData(transactions, period) {
+  const byDay = period === "this-month" || period === "last-month";
+  const groups = {};
+
+  transactions.forEach(function (item) {
+    const key = byDay ? item.transaction_date : item.transaction_date.slice(0, 7);
+    if (!groups[key]) {
+      groups[key] = { income: 0, expense: 0 };
+    }
+    groups[key][item.type] += item.amount;
+  });
+
+  const keys = Object.keys(groups).sort();
+
+  return {
+    labels: keys.map(function (key) { return formatChartLabel(key, byDay); }),
+    income: keys.map(function (key) { return groups[key].income; }),
+    expense: keys.map(function (key) { return groups[key].expense; })
+  };
+}
+
+function formatChartLabel(key, byDay) {
+  const parts = key.split("-").map(Number);
+
+  if (byDay) {
+    return new Date(parts[0], parts[1] - 1, parts[2]).toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "short"
+    });
+  }
+
+  return new Date(parts[0], parts[1] - 1, 1).toLocaleDateString("id-ID", {
+    month: "short",
+    year: "numeric"
+  });
+}

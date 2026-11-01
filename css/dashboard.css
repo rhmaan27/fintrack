@@ -104,3 +104,8 @@
   font-size: 28px;
   margin-bottom: 8px;
 }
+
+.chart-container {
+  position: relative;
+  height: 320px;
+}

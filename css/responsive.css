@@ -74,4 +74,8 @@
     .balance-amount {
     font-size: 28px;
   }
+
+   .chart-container {
+    height: 260px;
+  }
 }
