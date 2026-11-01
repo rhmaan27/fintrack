@@ -1,4 +1,4 @@
-// jenis transaksi halaman ini. Di expense.js nanti diganti jadi "expense".
+// jenis transaksi halaman ini. di expense.js nanti diganti jadi "expense".
 const TRANSACTION_TYPE = "income";
 
 let editingId = null;   // null = mode tambah, angka = sedang edit transaksi tersebut

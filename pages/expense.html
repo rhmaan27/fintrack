@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense | Fintrack</title>
+  <link rel="icon" href="data:,">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/components.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body data-page="expense" data-title="Expense">
+
+  <div class="app">
+    <aside id="sidebar" class="sidebar"></aside>
+
+    <div class="main">
+      <header id="navbar" class="navbar"></header>
+
+      <main class="content">
+
+        <div class="page-toolbar">
+          <p class="page-summary">
+            Total pengeluaran
+            <strong class="text-expense" id="expense-total">Rp 0</strong>
+          </p>
+          <button class="btn btn-primary" id="btn-add">
+            <i class="fa-solid fa-plus"></i> Tambah Pengeluaran
+          </button>
+        </div>
+
+        <section class="card">
+          <div class="table-wrapper" id="expense-table">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Judul</th>
+                  <th>Kategori</th>
+                  <th class="amount">Nominal</th>
+                  <th class="actions">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="expense-body"></tbody>
+            </table>
+          </div>
+          <div class="empty-state" id="expense-empty" hidden>
+            <i class="fa-regular fa-folder-open"></i>
+            <p>Belum ada pengeluaran. Klik "Tambah Pengeluaran" untuk mulai mencatat.</p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- modal form tambah/edit -->
+  <div class="modal-overlay" id="form-modal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="form-modal-title">
+      <div class="modal-header">
+        <h2 id="form-modal-title">Tambah Pengeluaran</h2>
+        <button type="button" class="modal-close" onclick="closeModal('form-modal')" aria-label="Tutup">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="expense-form" novalidate>
+        <div class="form-group">
+          <label for="field-title">Judul</label>
+          <input type="text" id="field-title" placeholder="Contoh: Makan siang" maxlength="60">
+          <span class="form-error" id="error-title"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="field-amount">Nominal (Rp)</label>
+          <input type="number" id="field-amount" placeholder="Contoh: 25000" min="1" step="1">
+          <span class="form-error" id="error-amount"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="field-category">Kategori</label>
+          <select id="field-category"></select>
+          <span class="form-error" id="error-category"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="field-date">Tanggal</label>
+          <input type="date" id="field-date">
+          <span class="form-error" id="error-date"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="field-description">Keterangan (opsional)</label>
+          <textarea id="field-description" rows="2" placeholder="Catatan tambahan"></textarea>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('form-modal')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- modal konfirmasi hapus -->
+  <div class="modal-overlay" id="delete-modal">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-modal-title">
+      <div class="modal-header">
+        <h2 id="delete-modal-title">Hapus Pengeluaran</h2>
+      </div>
+      <p>
+        Yakin ingin menghapus <strong id="delete-name"></strong>?
+        Tindakan ini tidak dapat dibatalkan.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('delete-modal')">Batal</button>
+        <button type="button" class="btn btn-danger" id="btn-confirm-delete">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/utils.js"></script>
+  <script src="../data/mock-data.js"></script>
+  <script src="../js/storage.js"></script>
+  <script src="../components/sidebar.js"></script>
+  <script src="../components/navbar.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/expense.js"></script>
+</body>
+</html>
