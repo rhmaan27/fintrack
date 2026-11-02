@@ -5,7 +5,7 @@ document.addEventListener("DOMContentLoaded", function () {
   fillFilterCategories();
   renderTable();
 
-  // filter: setiap perubahan langsung menampilkan ulang tabel
+  // Filter: setiap perubahan langsung menampilkan ulang tabel
   document.getElementById("filter-search").addEventListener("input", renderTable);
   document.getElementById("filter-type").addEventListener("change", function () {
     fillFilterCategories();   // pilihan kategori mengikuti jenis
@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("filter-to").addEventListener("change", renderTable);
   document.getElementById("btn-reset").addEventListener("click", resetFilters);
 
-  // tombol edit dan hapus di tabel
+  // Tombol edit dan hapus di tabel
   document.getElementById("transaction-body").addEventListener("click", function (event) {
     const button = event.target.closest("button[data-action]");
     if (!button) return;
@@ -26,7 +26,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (button.dataset.action === "delete") openDeleteDialog(id);
   });
 
-  // form edit
+  // Form edit
   document.getElementById("transaction-form").addEventListener("submit", handleSubmit);
   document.getElementById("field-type").addEventListener("change", function () {
     fillFormCategories(this.value, null);   // ganti jenis = pilih ulang kategori
@@ -35,7 +35,7 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("btn-confirm-delete").addEventListener("click", confirmDelete);
 });
 
-/* bantuan */
+/* ========== Bantuan ========== */
 
 function getTypeLabel(type) {
   return type === "income" ? "Income" : "Expense";
@@ -49,7 +49,7 @@ function getCategoryLookup() {
   return lookup;
 }
 
-/* filter */
+/* ========== Filter ========== */
 
 function fillFilterCategories() {
   const type = document.getElementById("filter-type").value;
@@ -62,12 +62,12 @@ function fillFilterCategories() {
 
   select.innerHTML = '<option value="all">Semua kategori</option>' +
     categories.map(function (item) {
-      // kalau semua jenis ditampilkan, beri keterangan jenis di samping nama
+      // Kalau semua jenis ditampilkan, beri keterangan jenis di samping nama
       const label = type === "all" ? item.name + " (" + getTypeLabel(item.type) + ")" : item.name;
       return `<option value="${item.id}">${escapeHTML(label)}</option>`;
     }).join("");
 
-  // pertahankan pilihan lama kalau masih ada, kalau tidak kembali ke "semua"
+  // Pertahankan pilihan lama kalau masih ada, kalau tidak kembali ke "Semua"
   const stillValid = categories.some(function (item) {
     return String(item.id) === previous;
   });
@@ -91,7 +91,7 @@ function getFilteredTransactions() {
   const dateTo = document.getElementById("filter-to").value;
   const dateError = document.getElementById("filter-date-error");
 
-  // tanggal awal tidak boleh setelah tanggal akhir
+  // Tanggal awal tidak boleh setelah tanggal akhir
   if (dateFrom && dateTo && dateFrom > dateTo) {
     dateError.textContent = "Tanggal awal tidak boleh setelah tanggal akhir.";
     return [];
@@ -118,7 +118,7 @@ function getFilteredTransactions() {
   return sortByNewest(result);
 }
 
-/* menampilkan tabel */
+/* ========== Menampilkan tabel ========== */
 
 function renderTable() {
   const items = getFilteredTransactions();
@@ -176,7 +176,7 @@ function renderTable() {
   }).join("");
 }
 
-/* form edit */
+/* ========== Form edit ========== */
 
 function fillFormCategories(type, selectedId) {
   const select = document.getElementById("field-category");
@@ -209,7 +209,7 @@ function openEditForm(id) {
   document.getElementById("field-title").focus();
 }
 
-/* validasi */
+/* ========== Validasi ========== */
 
 function validateForm(values) {
   const errors = {};
@@ -245,7 +245,7 @@ function showErrors(errors) {
   });
 }
 
-/* simpan perubahan */
+/* ========== Simpan perubahan ========== */
 
 function handleSubmit(event) {
   event.preventDefault();
@@ -282,7 +282,7 @@ function handleSubmit(event) {
   showToast("Transaksi berhasil diperbarui");
 }
 
-/* hapus */
+/* ========== Hapus ========== */
 
 function openDeleteDialog(id) {
   const item = getTransactions().find(function (t) { return t.id === id; });
