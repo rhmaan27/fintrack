@@ -107,9 +107,8 @@ function filterByPeriod(transactions, period) {
 }
 
 // mengelompokkan transaksi per hari (periode 1 bulan) atau per bulan
-function getChartData(transactions, period) {
-  const byDay = period === "this-month" || period === "last-month";
-  const groups = {};
+function getChartData(transactions, period, forceByDay) {
+  const byDay = forceByDay === true || period === "this-month" || period === "last-month";
 
   transactions.forEach(function (item) {
     const key = byDay ? item.transaction_date : item.transaction_date.slice(0, 7);

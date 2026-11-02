@@ -37,3 +37,7 @@ h1, h2, h3 {
   color: var(--navy);
   font-weight: 600;
 }
+
+[hidden] {
+  display: none !important;
+}
