@@ -23,3 +23,7 @@ const MOCK_TRANSACTIONS = [
   { id: 11, user_id: 1, category_id: 4, wallet_id: 1, title: "Makan Siang",     type: "expense", amount: 25000,   description: "Makan di luar",     transaction_date: "2026-11-01", created_at: "2026-11-01T12:00:00Z" },
   { id: 12, user_id: 1, category_id: 5, wallet_id: 1, title: "Isi Bensin",      type: "expense", amount: 30000,   description: "Motor",             transaction_date: "2026-11-01", created_at: "2026-11-01T16:00:00Z" }
 ];
+
+const MOCK_USERS = [
+  { id: 1, name: "Pengguna Demo", email: "demo@fintrack.id", created_at: "2026-09-01T08:00:00Z" }
+];

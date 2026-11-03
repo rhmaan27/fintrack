@@ -1,17 +1,21 @@
 document.addEventListener("DOMContentLoaded", function () {
+  // belum login: requireLogin() mengarahkan ke halaman login
+  if (!requireLogin()) return;
+
   const page = document.body.dataset.page;
   const title = document.body.dataset.title;
 
   renderSidebar(page);
   renderNavbar(title);
   setupSidebarToggle();
+  document.getElementById("btn-logout").addEventListener("click", logout);
 });
 
 function setupSidebarToggle() {
   const sidebar = document.getElementById("sidebar");
   const toggle = document.getElementById("menu-toggle");
 
-  // untuk lapisan gelap di belakang drawer
+  // lapisan gelap di belakang drawer
   const overlay = document.createElement("div");
   overlay.className = "sidebar-overlay";
   document.body.appendChild(overlay);
@@ -44,7 +48,7 @@ function setupSidebarToggle() {
     }
   });
 
-  // kalau layar dibesarkan kembali ke desktop, mempastikan drawer tertutup
+  // kalau layar dibesarkan kembali ke desktop, pastikan drawer tertutup
   window.addEventListener("resize", function () {
     if (window.innerWidth > 900) {
       closeSidebar();

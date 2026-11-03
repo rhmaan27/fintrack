@@ -18,6 +18,11 @@ function renderSidebar(activePage) {
     `;
   }).join("");
 
+  const session = getSession();
+  const userName = session ? session.name : "Pengguna";
+  const userEmail = session ? session.email : "";
+  const initial = userName.trim().charAt(0).toUpperCase() || "P";
+
   document.getElementById("sidebar").innerHTML = `
     <div class="sidebar-brand">
       <i class="fa-solid fa-wallet"></i>
@@ -30,16 +35,16 @@ function renderSidebar(activePage) {
 
     <div class="sidebar-footer">
       <div class="sidebar-user">
-        <div class="sidebar-avatar">P</div>
-        <div>
-          <div class="sidebar-user-name">Pengguna</div>
-          <div class="sidebar-user-role">Akun simulasi</div>
+        <div class="sidebar-avatar">${escapeHTML(initial)}</div>
+        <div class="sidebar-user-info">
+          <div class="sidebar-user-name">${escapeHTML(userName)}</div>
+          <div class="sidebar-user-role">${escapeHTML(userEmail)}</div>
         </div>
       </div>
-      <a href="../login.html" class="sidebar-link">
+      <button type="button" class="sidebar-link" id="btn-logout">
         <i class="fa-solid fa-right-from-bracket"></i>
         <span>Logout</span>
-      </a>
+      </button>
     </div>
   `;
 }

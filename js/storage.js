@@ -1,6 +1,8 @@
 const STORAGE_KEYS = {
   transactions: "fintrack_transactions",
-  categories: "fintrack_categories"
+  categories: "fintrack_categories",
+  users: "fintrack_users",
+  session: "fintrack_session"
 };
 
 function saveData(key, data) {
@@ -49,4 +51,12 @@ function getNextId(items) {
   return items.reduce(function (max, item) {
     return Math.max(max, item.id);
   }, 0) + 1;
+}
+
+function getUsers() {
+  return loadData(STORAGE_KEYS.users, MOCK_USERS);
+}
+
+function saveUsers(users) {
+  saveData(STORAGE_KEYS.users, users);
 }

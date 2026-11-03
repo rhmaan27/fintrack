@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masuk | Fintrack</title>
+  <link rel="icon" href="data:,">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body class="auth-page">
+
+  <main class="auth-card">
+    <div class="auth-brand">
+      <i class="fa-solid fa-wallet"></i>
+      <span>Fintrack</span>
+    </div>
+
+    <h1>Masuk ke akun kamu</h1>
+    <p class="auth-subtitle">Catat dan pantau keuangan pribadi dengan lebih tenang.</p>
+
+    <div class="auth-alert" id="auth-alert" role="alert" hidden>
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span id="auth-alert-text"></span>
+    </div>
+
+    <form id="login-form" novalidate>
+      <div class="form-group">
+        <label for="field-email">Email</label>
+        <input type="email" id="field-email" placeholder="nama@email.com" autocomplete="email">
+        <span class="form-error" id="error-email"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="field-password">Password</label>
+        <input type="password" id="field-password" placeholder="Minimal 8 karakter" autocomplete="current-password">
+        <span class="form-error" id="error-password"></span>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+    </form>
+
+    <p class="auth-switch">Belum punya akun? <a href="register.html">Daftar</a></p>
+
+    <p class="auth-note">
+      <i class="fa-solid fa-circle-info"></i>
+      Mode simulasi: password belum dicocokkan sampai backend tersedia.
+      Akun demo: <strong>demo@fintrack.id</strong>
+    </p>
+  </main>
+
+  <script src="data/mock-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

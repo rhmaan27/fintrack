@@ -149,3 +149,24 @@
 .sidebar-overlay {
   display: none;
 }
+
+button.sidebar-link {
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sidebar-user-info {
+  min-width: 0;
+}
+
+.sidebar-user-name,
+.sidebar-user-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
