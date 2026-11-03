@@ -1,23 +1,50 @@
+/* Sidebar: terang, seperti navbar gym-finder */
 .sidebar {
   position: fixed;
   top: 0;
   left: 0;
   width: var(--sidebar-width);
   height: 100vh;
-  background: var(--navy);
-  color: #fff;
+  background: var(--bg);
+  border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  padding: 20px 14px;
+  padding: 24px 16px 20px;
 }
 
 .sidebar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 20px;
-  font-weight: 600;
-  padding: 4px 12px 24px;
+  gap: 12px;
+  padding: 0 12px 28px;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--navy);
+  line-height: 1.2;
+}
+
+.brand-sub {
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
 
 .sidebar-menu {
@@ -33,66 +60,102 @@
   gap: 12px;
   padding: 10px 12px;
   border-radius: 8px;
-  color: #CFDBE8;
-  font-size: 15px;
+  color: var(--text-muted);
+  font-size: 14px;
+  transition: color 0.15s, background-color 0.15s;
 }
 
 .sidebar-link i {
   width: 18px;
   text-align: center;
+  color: var(--slate-400);
+  transition: color 0.15s;
 }
 
 .sidebar-link:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #fff;
+  background: rgba(27, 43, 69, 0.05);
+  color: var(--navy);
 }
 
+.sidebar-link:hover i {
+  color: var(--navy);
+}
+
+/* Menu aktif: kotak putih dengan penanda navy 3px di kiri */
 .sidebar-link.active {
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
+  background: #fff;
+  color: var(--navy);
   font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--navy), 0 0 0 1px var(--border);
+}
+
+.sidebar-link.active i {
+  color: var(--navy);
 }
 
 .sidebar-link:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--navy);
   outline-offset: 2px;
 }
 
 .sidebar-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
 }
 
 .sidebar-user {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 12px 12px;
+  padding: 0 12px 12px;
 }
 
 .sidebar-avatar {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: var(--soft-blue);
-  color: var(--navy);
-  font-weight: 600;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 500;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.sidebar-user-info {
+  min-width: 0;
 }
 
 .sidebar-user-name {
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--navy);
 }
 
 .sidebar-user-role {
   font-size: 12px;
-  color: #A9BBCF;
+  color: var(--text-muted);
 }
 
-/* Area utama di sebelah kanan sidebar */
+.sidebar-user-name,
+.sidebar-user-role {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button.sidebar-link {
+  width: 100%;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Area utama */
 .main {
   margin-left: var(--sidebar-width);
   min-height: 100vh;
@@ -102,38 +165,48 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 16px 28px;
-  background: var(--surface);
+  gap: 16px;
+  padding: 22px 32px;
+  background: var(--bg);
   border-bottom: 1px solid var(--border);
 }
 
-.navbar-title {
-  font-size: 22px;
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
-.navbar-breadcrumb,
+.navbar-kicker {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.navbar-title {
+  margin-top: 2px;
+  font-size: 30px;
+}
+
 .navbar-date {
   font-size: 13px;
   color: var(--text-muted);
 }
 
 .content {
-  max-width: 1200px;
-  padding: 28px;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 32px;
 }
 
-.navbar-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-/* tombol menu disembunyikan di desktop, ditampilkan lewat responsive.css */
+/* Tombol menu: hanya tampil di tablet dan ponsel (lihat responsive.css) */
 .menu-toggle {
   display: none;
   width: 40px;
   height: 40px;
-  background: var(--surface);
+  background: #fff;
   border: 1px solid var(--border);
   border-radius: 8px;
   color: var(--navy);
@@ -142,31 +215,10 @@
 }
 
 .menu-toggle:focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--navy);
   outline-offset: 2px;
 }
 
 .sidebar-overlay {
   display: none;
-}
-
-button.sidebar-link {
-  width: 100%;
-  background: none;
-  border: none;
-  font-family: inherit;
-  font-size: 15px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sidebar-user-info {
-  min-width: 0;
-}
-
-.sidebar-user-name,
-.sidebar-user-role {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

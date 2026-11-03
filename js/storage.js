@@ -39,6 +39,14 @@ function saveCategories(categories) {
   saveData(STORAGE_KEYS.categories, categories);
 }
 
+function getUsers() {
+  return loadData(STORAGE_KEYS.users, MOCK_USERS);
+}
+
+function saveUsers(users) {
+  saveData(STORAGE_KEYS.users, users);
+}
+
 function getCategoryName(categoryId) {
   const category = getCategories().find(function (item) {
     return item.id === categoryId;
@@ -51,12 +59,4 @@ function getNextId(items) {
   return items.reduce(function (max, item) {
     return Math.max(max, item.id);
   }, 0) + 1;
-}
-
-function getUsers() {
-  return loadData(STORAGE_KEYS.users, MOCK_USERS);
-}
-
-function saveUsers(users) {
-  saveData(STORAGE_KEYS.users, users);
 }

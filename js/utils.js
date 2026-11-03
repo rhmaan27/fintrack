@@ -1,4 +1,4 @@
-// format untuk angka jadi rupiah: 25000 -> "Rp 25.000"
+// Format angka jadi Rupiah: 25000 -> "Rp 25.000"
 function formatRupiah(amount) {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",
@@ -18,7 +18,7 @@ function formatDate(dateString) {
   });
 }
 
-// modal
+// Modal
 function openModal(id) {
   document.getElementById(id).classList.add("open");
 }
@@ -27,7 +27,7 @@ function closeModal(id) {
   document.getElementById(id).classList.remove("open");
 }
 
-// tutup modal dengan tombol escape
+// Tutup modal dengan tombol Escape
 document.addEventListener("keydown", function (event) {
   if (event.key === "Escape") {
     document.querySelectorAll(".modal-overlay.open").forEach(function (modal) {
@@ -36,7 +36,7 @@ document.addEventListener("keydown", function (event) {
   }
 });
 
-// notifikasi singkat di pojok layar
+// Notifikasi singkat di pojok layar
 function showToast(message, type) {
   const toastType = type || "success";
   const icon = toastType === "success" ? "fa-circle-check" : "fa-circle-exclamation";
@@ -52,7 +52,7 @@ function showToast(message, type) {
   }, 3000);
 }
 
-// mencegah teks yang diketik pengguna dibaca sebagai HTML
+// Mencegah teks yang diketik pengguna dibaca sebagai HTML
 function escapeHTML(text) {
   return String(text)
     .replace(/&/g, "&amp;")
@@ -62,7 +62,7 @@ function escapeHTML(text) {
     .replace(/'/g, "&#39;");
 }
 
-// rumus keuangan
+// Rumus keuangan (PRD bagian 11)
 function calculateTotal(transactions, type) {
   return transactions
     .filter(function (item) { return item.type === type; })
@@ -73,12 +73,12 @@ function calculateBalance(transactions) {
   return calculateTotal(transactions, "income") - calculateTotal(transactions, "expense");
 }
 
-// untuk ambil awalan "2026-11" dari sebuah tanggal
+// Ambil awalan "2026-11" dari sebuah tanggal
 function getMonthPrefix(date) {
   return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
 }
 
-// memfilter transaksi berdasarkan periode
+// Filter transaksi berdasarkan periode
 function filterByPeriod(transactions, period) {
   const now = new Date();
 
@@ -106,9 +106,10 @@ function filterByPeriod(transactions, period) {
   return transactions; // "all"
 }
 
-// mengelompokkan transaksi per hari (periode 1 bulan) atau per bulan
+// Mengelompokkan transaksi per hari (periode 1 bulan) atau per bulan
 function getChartData(transactions, period, forceByDay) {
   const byDay = forceByDay === true || period === "this-month" || period === "last-month";
+  const groups = {};
 
   transactions.forEach(function (item) {
     const key = byDay ? item.transaction_date : item.transaction_date.slice(0, 7);
@@ -143,7 +144,7 @@ function formatChartLabel(key, byDay) {
   });
 }
 
-// tanggal hari ini dalam format YYYY-MM-DD
+// Tanggal hari ini dalam format YYYY-MM-DD
 function getToday() {
   const now = new Date();
   return now.getFullYear() + "-" +
@@ -151,7 +152,7 @@ function getToday() {
     String(now.getDate()).padStart(2, "0");
 }
 
-// untuk mengurutkan transaksi dari yang terbaru
+// Urutkan transaksi dari yang terbaru
 function sortByNewest(transactions) {
   return transactions.slice().sort(function (a, b) {
     if (a.transaction_date !== b.transaction_date) {

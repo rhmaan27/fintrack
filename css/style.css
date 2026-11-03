@@ -1,23 +1,44 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Lora:wght@400;500&display=swap");
+
 :root {
-  --navy: #173B63;
-  --blue: #2D5F8B;
-  --soft-blue: #EAF1F7;
-  --bg: #F5F8FB;
-  --surface: #FFFFFF;
-  --text: #263445;
-  --text-muted: #667789;
+  /* Warna dasar (dari gym-finder) */
+  --navy: #1b2b45;
+  --navy-mid: #243a5e;
+  --navy-light: #3d5c88;
+  --accent: #075985;
+  --blue: #075985;
+  --soft-blue: #f1f5f9;
+  --bg: #faf8f5;
+  --surface: #ffffff;
+  --text: #334155;
+  --text-muted: #5b6b82;
+  --border: #e2e8f0;
+  --border-soft: #f1f5f9;
+  --slate-50: #f8fafc;
+  --slate-300: #cbd5e1;
+  --slate-400: #94a3b8;
+
+  /* Warna semantik keuangan */
   --income: #3D8B70;
   --expense: #C96B6B;
-  --border: #DCE4EC;
+  --income-text: #2F7058;
+  --expense-text: #B25555;
 
-  --radius: 10px;
-  --sidebar-width: 250px;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+  --radius: 12px;
+  --radius-lg: 16px;
+  --sidebar-width: 256px;
 }
 
 * {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+/* Ruang scrollbar selalu disisihkan, halaman tidak bergeser saat modal dibuka */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -29,15 +50,88 @@ body {
 }
 
 a {
-  color: var(--blue);
+  color: var(--accent);
   text-decoration: none;
 }
 
 h1, h2, h3 {
+  font-family: var(--font-serif);
   color: var(--navy);
-  font-weight: 600;
+  font-weight: 400;
+  line-height: 1.25;
 }
 
 [hidden] {
   display: none !important;
+}
+
+/* Scrollbar tipis dan lembut */
+html::-webkit-scrollbar,
+.table-wrapper::-webkit-scrollbar,
+.modal::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+html::-webkit-scrollbar-track,
+.table-wrapper::-webkit-scrollbar-track,
+.modal::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb,
+.table-wrapper::-webkit-scrollbar-thumb,
+.modal::-webkit-scrollbar-thumb {
+  background-color: var(--slate-300);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 9999px;
+}
+
+html::-webkit-scrollbar-thumb:hover,
+.table-wrapper::-webkit-scrollbar-thumb:hover,
+.modal::-webkit-scrollbar-thumb:hover {
+  background-color: var(--slate-400);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html,
+  .table-wrapper,
+  .modal {
+    scrollbar-width: thin;
+    scrollbar-color: var(--slate-300) transparent;
+  }
+}
+
+/* Animasi (dipakai modal dan notifikasi) */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Desktop: kartu muncul di tengah */
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Ponsel: lembar naik dari bawah */
+@keyframes sheet-in {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
 }

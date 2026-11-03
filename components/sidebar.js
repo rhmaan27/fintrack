@@ -25,8 +25,11 @@ function renderSidebar(activePage) {
 
   document.getElementById("sidebar").innerHTML = `
     <div class="sidebar-brand">
-      <i class="fa-solid fa-wallet"></i>
-      <span>Fintrack</span>
+      <span class="brand-mark"><i class="fa-solid fa-wallet"></i></span>
+      <div>
+        <p class="brand-name">fintrack</p>
+        <p class="brand-sub">Keuangan pribadi</p>
+      </div>
     </div>
 
     <nav class="sidebar-menu">

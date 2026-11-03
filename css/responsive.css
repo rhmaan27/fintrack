@@ -1,19 +1,29 @@
-/* tablet dan mobile: sidebar jadi drawer */
+/* Layar sedang (<= 1100px) */
+@media (max-width: 1100px) {
+  .summary-grid.three {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tablet dan ponsel (<= 900px): sidebar jadi drawer */
 @media (max-width: 900px) {
   .sidebar {
     transform: translateX(-100%);
-    transition: transform 0.25s ease;
+    visibility: hidden;
+    transition: transform 0.25s ease, visibility 0.25s;
     z-index: 150;
   }
 
   .sidebar.open {
     transform: translateX(0);
+    visibility: visible;
+    box-shadow: 0 25px 50px -12px rgba(27, 43, 69, 0.35);
   }
 
   .sidebar-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(23, 59, 99, 0.45);
+    background: rgba(27, 43, 69, 0.5);
     z-index: 140;
   }
 
@@ -32,55 +42,13 @@
   }
 
   .navbar {
-    padding: 12px 16px;
+    padding: 16px 20px;
   }
 
   .content {
-    padding: 16px;
-  }
-}
-
-/* mobile */
-@media (max-width: 600px) {
-  .navbar-date,
-  .navbar-breadcrumb {
-    display: none;
+    padding: 20px;
   }
 
-  .navbar-title {
-    font-size: 18px;
-  }
-
-  .modal {
-    padding: 18px;
-  }
-
-  .toast {
-    left: 16px;
-    right: 16px;
-    bottom: 16px;
-  }
-
-  th,
-  td {
-    padding: 10px;
-    white-space: nowrap;
-  }
-
-    .summary-grid {
-    grid-template-columns: 1fr;
-  }
-
-    .balance-amount {
-    font-size: 28px;
-  }
-
-   .chart-container {
-    height: 260px;
-  }
-}
-
-@media (max-width: 900px) {
   .filter-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -88,22 +56,74 @@
   .filter-search {
     grid-column: 1 / -1;
   }
+
+  .category-columns {
+    grid-template-columns: 1fr;
+  }
 }
 
+/* Ponsel (<= 600px) */
 @media (max-width: 600px) {
+  .navbar-date {
+    display: none;
+  }
+
+  .navbar-title {
+    font-size: 24px;
+  }
+
+  .card {
+    padding: 20px 16px;
+  }
+
+  .balance-card {
+    padding: 24px 20px;
+  }
+
+  .balance-card::after {
+    font-size: 6rem;
+    bottom: -18px;
+  }
+
+  .balance-amount {
+    font-size: 30px;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chart-container {
+    height: 260px;
+  }
+
   .filter-grid {
     grid-template-columns: 1fr;
   }
-}
 
-@media (max-width: 1100px) {
-  .summary-grid.three {
-    grid-template-columns: 1fr;
+  th,
+  td {
+    padding: 10px 12px;
+    white-space: nowrap;
   }
-}
 
-@media (max-width: 900px) {
-  .category-columns {
-    grid-template-columns: 1fr;
+  /* Modal jadi lembar yang naik dari bawah, seperti di gym-finder */
+  .modal-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modal {
+    max-width: none;
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
+    padding: 24px 20px max(24px, env(safe-area-inset-bottom));
+    animation: sheet-in 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .toast {
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
   }
 }
