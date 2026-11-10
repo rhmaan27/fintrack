@@ -28,7 +28,7 @@ export class HomeView {
   }
 
   #renderSummary() {
-    const { balance, safe_per_day, forecast_text, forecast_note } = this.#view_model;
+    const { balance, daily_allowance, forecast_text, forecast_note } = this.#view_model;
     return el(
       "section",
       { class: "c-card", "aria-label": "Sisa uang" },
@@ -37,7 +37,7 @@ export class HomeView {
       el(
         "div",
         { class: "c-card__facts" },
-        this.#renderFact("Jatah aman per hari", formatRupiah(safe_per_day)),
+        this.#renderFact("Jatah aman per hari", formatRupiah(daily_allowance)),
         this.#renderFact("Cukup sampai (perkiraan)", forecast_text),
       ),
       el("p", { class: "c-card__hint" }, forecast_note),
@@ -78,7 +78,7 @@ export class HomeView {
   }
 
   #renderToday() {
-    const { today, unitemized_today } = this.#view_model;
+    const { today, unallocated_today } = this.#view_model;
     const transaction_rows = today.flatMap((transaction) => [
       el(
         "div",
@@ -95,13 +95,13 @@ export class HomeView {
         ),
       ),
     ]);
-    const unitemized_row =
-      unitemized_today > 0
+    const unallocated_row =
+      unallocated_today > 0
         ? el(
             "div",
             { class: "c-card__row c-card__row--pending" },
             el("span", {}, "Belum dirinci"),
-            el("span", {}, formatRupiah(unitemized_today)),
+            el("span", {}, formatRupiah(unallocated_today)),
           )
         : null;
 
@@ -110,7 +110,7 @@ export class HomeView {
       { class: "c-card", "aria-label": "Hari ini" },
       el("h2", { class: "c-card__label" }, "Hari ini"),
       ...transaction_rows,
-      unitemized_row,
+      unallocated_row,
     );
   }
 }

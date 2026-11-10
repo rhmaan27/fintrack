@@ -7,10 +7,10 @@ import { PlaceholderView } from "./views/PlaceholderView.js";
 //data contoh sementara diganti HomePresenter saat core/ siap
 const SAMPLE_HOME = {
   balance: 300000,
-  safe_per_day: 30000,
+  daily_allowance: 30000,
   forecast_text: "6 sampai 7 hari",
   forecast_note: "Dihitung dari median dan rata-rata 7 hari terakhir. Uang masuk 10 hari lagi.",
-  unitemized_today: 150000,
+  unallocated_today: 150000,
   today: [
     {
       code: "#128",
