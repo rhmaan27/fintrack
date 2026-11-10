@@ -1,0 +1,19 @@
+/* css/components/button.css */
+.c-button {
+  padding: 0.75rem var(--space-3);
+  border: 1px solid var(--color-accent);
+  border-radius: 0.5rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.c-button--secondary {
+  background: transparent;
+  color: var(--color-text);
+}
+
+.c-button--block {
+  width: 100%;
+}
