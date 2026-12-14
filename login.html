@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Masuk atau daftar ke Fintrack">
+  <title>Masuk — Fintrack</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body class="auth-page">
+  <main class="auth" id="auth">
+    <header class="auth-header">
+      <h1 class="brand">Fintrack</h1>
+      <p class="auth-tagline">Catat cepat, hitung akurat, analisis cerdas.</p>
+    </header>
+
+    <div class="auth-tabs" role="group" aria-label="Pilih tindakan">
+      <button type="button" class="auth-tab is-active" data-auth-tab="login" aria-pressed="true">Masuk</button>
+      <button type="button" class="auth-tab" data-auth-tab="register" aria-pressed="false">Daftar</button>
+    </div>
+
+    <p class="auth-message" id="auth-message" role="status" aria-live="polite"></p>
+
+    <section class="auth-panel" id="panel-login" data-auth-panel="login">
+      <form id="login-form" novalidate>
+        <div class="form-field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" name="email" autocomplete="email" required>
+        </div>
+        <div class="form-field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" name="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Masuk</button>
+      </form>
+    </section>
+
+    <section class="auth-panel" id="panel-register" data-auth-panel="register" hidden>
+      <form id="register-form" novalidate>
+        <div class="form-field">
+          <label for="register-email">Email</label>
+          <input type="email" id="register-email" name="email" autocomplete="email" required>
+        </div>
+        <div class="form-field">
+          <label for="register-password">Password</label>
+          <input type="password" id="register-password" name="password" autocomplete="new-password" minlength="6" required>
+        </div>
+        <div class="form-field">
+          <label for="register-password-confirm">Konfirmasi password</label>
+          <input type="password" id="register-password-confirm" name="passwordConfirm" autocomplete="new-password" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Daftar</button>
+      </form>
+    </section>
+  </main>
+
+  <noscript>Fintrack membutuhkan JavaScript untuk berjalan.</noscript>
+</body>
+</html>
