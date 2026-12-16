@@ -1,0 +1,185 @@
+/* ==========================================================================
+   Fintrack — Layout (FE-02)
+   App shell responsif, mobile-first.
+     ponsel  : header atas + navigasi bawah tetap
+     tablet  : >= 640px  — ruang konten lebih longgar
+     desktop : >= 1024px — sidebar kiri
+   Angka breakpoint harus sama dengan --breakpoint-* di variables.css
+   (custom property tidak bisa dipakai di dalam @media).
+   ========================================================================== */
+
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--header-height) minmax(0, 1fr);
+  grid-template-areas:
+    "header"
+    "content";
+  min-height: 100vh;
+}
+
+.app-header {
+  grid-area: header;
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 0 var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.brand {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary-600);
+}
+
+.brand:hover {
+  text-decoration: none;
+}
+
+/* Navigasi: bar bawah pada ponsel/tablet */
+.app-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: var(--z-sidebar);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.app-nav ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.app-nav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target-min);
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-muted);
+}
+
+.app-nav a:hover {
+  background: var(--color-surface-muted);
+  text-decoration: none;
+}
+
+.app-nav a[aria-current="page"],
+.app-nav a.is-active {
+  color: var(--color-primary-600);
+  font-weight: var(--font-weight-semibold);
+  box-shadow: inset 0 -3px 0 var(--color-primary-500);
+}
+
+.app-content {
+  grid-area: content;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-4);
+  /* ruang agar konten tidak tertutup navigasi bawah */
+  padding-bottom: calc(var(--touch-target-min) + var(--space-8));
+}
+
+.app-content:focus {
+  outline: none;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.stack > * + * {
+  margin-top: var(--space-4);
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 640px) {
+  .app-header {
+    padding: 0 var(--space-6);
+  }
+
+  .app-content {
+    padding: var(--space-6);
+    padding-bottom: calc(var(--touch-target-min) + var(--space-10));
+  }
+
+  .grid--2,
+  .grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 1024px) {
+  .app {
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    grid-template-rows: var(--header-height) minmax(0, 1fr);
+    grid-template-areas:
+      "nav header"
+      "nav content";
+  }
+
+  .app-header {
+    padding: 0 var(--space-8);
+  }
+
+  .app-nav {
+    grid-area: nav;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    height: 100vh;
+    border-top: 0;
+    border-right: 1px solid var(--color-border);
+    padding: var(--space-4);
+  }
+
+  .app-nav ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .app-nav a {
+    justify-content: flex-start;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  .app-nav a[aria-current="page"],
+  .app-nav a.is-active {
+    background: var(--color-primary-50);
+    box-shadow: none;
+  }
+
+  .app-content {
+    padding: var(--space-8);
+  }
+
+  .grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
