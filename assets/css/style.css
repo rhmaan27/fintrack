@@ -1,0 +1,11 @@
+/* ==========================================================================
+   Fintrack — Entry stylesheet (FE-02)
+   Satu-satunya CSS yang dirujuk HTML. Urutan import penting:
+   token -> base -> layout -> komponen -> halaman.
+   ========================================================================== */
+
+@import url("variables.css");
+@import url("base.css");
+@import url("layout.css");
+@import url("components.css");
+@import url("pages.css");
