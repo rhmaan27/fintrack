@@ -1,186 +1,312 @@
 import { validateAmount } from '../utils/currency.js';
+import {
+  TEXT_LIMITS,
+  hasControlCharacter,
+  normalizeRequiredText,
+} from '../utils/textNormalizer.js';
+
+const UUID_REGEX =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
- * Jenis transaksi yang valid sesuai PRD Fintrack v1.6.
- * @readonly
- * @enum {string}
- */
-export const TRANSACTION_TYPES = Object.freeze({
-  INCOME: 'income',
-  EXPENSE: 'expense',
-});
-
-const VALID_TYPE_SET = new Set(Object.values(TRANSACTION_TYPES));
-const MAX_NOTE_LENGTH = 200;
-const MAX_CATEGORY_LENGTH = 50;
-
-/**
- * Memvalidasi payload mentah untuk pembuatan TransactionItem.
+ * Memformat displayNo item menjadi ID tampilan (minimal 3 digit, mis. id_001).
  *
- * @param {object} input - Data transaksi mentah.
- * @returns {{ ok: true, value: object } | { ok: false, error: { code: string, reason: string } }}
+ * @param {number} displayNo
+ * @returns {string}
+ */
+export function formatItemDisplayId(displayNo) {
+  if (typeof displayNo !== 'number' || !Number.isSafeInteger(displayNo) || displayNo < 1) {
+    throw new RangeError('displayNo harus berupa safe integer > 0.');
+  }
+  return `id_${String(displayNo).padStart(3, '0')}`;
+}
+
+/**
+ * Memvalidasi dan menormalisasi payload untuk TransactionItem
+ * sesuai kontrak BL-01 (§2.2, §3.3, §4, §7.1, §7.4).
+ *
+ * Catatan: Validasi keanggotaan kategori terhadap `type` grup (K-3 / I-4)
+ * dan keunikan `id` antar-item (I-5) dilakukan di TransactionGroup dan TransactionValidator.
+ *
+ * @param {unknown} input
+ * @returns {{ ok: true, value: { id: string, displayNo: number | null, description: string, amount: number, category: string, createdAt: string | null, updatedAt: string | null } } | { ok: false, error: { code: string, field: string, maxLength?: number, actualLength?: number } }}
  */
 export function validateTransactionItemInput(input) {
-  if (!input || typeof input !== 'object') {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return {
       ok: false,
-      error: {
-        code: 'invalid_item_payload',
-        reason: 'Payload transaksi harus berupa objek yang valid.',
-      },
+      error: { code: 'item_invalid', field: 'item' },
     };
   }
 
-  const id = typeof input.id === 'string' ? input.id.trim() : '';
-  if (!id) {
+  if (typeof input.id !== 'string' || !UUID_REGEX.test(input.id)) {
     return {
       ok: false,
-      error: {
-        code: 'invalid_item_id',
-        reason: 'ID item transaksi wajib berupa string tidak kosong.',
-      },
+      error: { code: 'id_invalid', field: 'id' },
     };
   }
 
-  const type = typeof input.type === 'string' ? input.type.trim().toLowerCase() : '';
-  if (!VALID_TYPE_SET.has(type)) {
+  const descCheck = normalizeRequiredText(input.description, TEXT_LIMITS.DESCRIPTION);
+  if (!descCheck.ok) {
     return {
       ok: false,
-      error: {
-        code: 'invalid_transaction_type',
-        reason: 'Jenis transaksi harus berupa "income" atau "expense".',
-      },
+      error: { ...descCheck.error, field: 'description' },
     };
   }
 
   const amountCheck = validateAmount(input.amount);
   if (!amountCheck.ok) {
-    return amountCheck;
-  }
-
-  const category = typeof input.category === 'string' ? input.category.trim() : '';
-  if (!category || category.length > MAX_CATEGORY_LENGTH) {
+    const code =
+      amountCheck.error.code === 'amount_out_of_range'
+        ? 'amount_out_of_range'
+        : 'amount_invalid';
     return {
       ok: false,
-      error: {
-        code: 'invalid_category',
-        reason: `Kategori wajib diisi dan maksimal ${MAX_CATEGORY_LENGTH} karakter.`,
-      },
+      error: { code, field: 'amount' },
     };
   }
 
-  const note = input.note == null ? '' : String(input.note).trim();
-  if (note.length > MAX_NOTE_LENGTH) {
+  if (
+    typeof input.category !== 'string' ||
+    input.category.length === 0 ||
+    input.category.trim() !== input.category ||
+    hasControlCharacter(input.category)
+  ) {
     return {
       ok: false,
-      error: {
-        code: 'invalid_note',
-        reason: `Catatan maksimal ${MAX_NOTE_LENGTH} karakter.`,
-      },
+      error: { code: 'category_invalid', field: 'category' },
     };
   }
 
-  const occurredAt = typeof input.occurredAt === 'string' ? input.occurredAt.trim() : '';
-  if (!occurredAt) {
-    return {
-      ok: false,
-      error: {
-        code: 'invalid_occurred_at',
-        reason: 'Tanggal transaksi (occurredAt) wajib berupa string ISO/tanggal valid.',
-      },
-    };
+  let displayNo = null;
+  if (input.displayNo !== undefined && input.displayNo !== null) {
+    if (
+      typeof input.displayNo !== 'number' ||
+      !Number.isSafeInteger(input.displayNo) ||
+      input.displayNo < 1
+    ) {
+      return {
+        ok: false,
+        error: { code: 'display_no_invalid', field: 'displayNo' },
+      };
+    }
+    displayNo = input.displayNo;
+  }
+
+  let createdAt = null;
+  if (input.createdAt !== undefined && input.createdAt !== null) {
+    if (typeof input.createdAt !== 'string' || input.createdAt.trim() === '') {
+      return {
+        ok: false,
+        error: { code: 'timestamp_invalid', field: 'createdAt' },
+      };
+    }
+    createdAt = input.createdAt;
+  }
+
+  let updatedAt = null;
+  if (input.updatedAt !== undefined && input.updatedAt !== null) {
+    if (typeof input.updatedAt !== 'string' || input.updatedAt.trim() === '') {
+      return {
+        ok: false,
+        error: { code: 'timestamp_invalid', field: 'updatedAt' },
+      };
+    }
+    updatedAt = input.updatedAt;
   }
 
   return {
     ok: true,
     value: {
-      id,
-      type,
+      id: input.id,
+      displayNo,
+      description: descCheck.value,
       amount: amountCheck.value,
-      category,
-      note,
-      occurredAt,
+      category: input.category,
+      createdAt,
+      updatedAt,
     },
   };
 }
 
 /**
- * Merepresentasikan satu item transaksi keuangan yang bersifat immutable.
+ * Merepresentasikan satu rincian transaksi (domain object immutable).
+ * Menggunakan field privat (#) untuk menjaga invarian sesuai PRD §11.2 dan BL-01 §3.1.
  */
 export class TransactionItem {
+  #id;
+  #displayNo;
+  #description;
+  #amount;
+  #category;
+  #createdAt;
+  #updatedAt;
+
   /**
-   * @param {object} params - Properti item transaksi.
-   * @param {string} params.id - ID unik item transaksi.
-   * @param {'income' | 'expense'} params.type - Jenis transaksi.
-   * @param {number} params.amount - Nominal bulat Rupiah (>= 0).
-   * @param {string} params.category - Kategori transaksi.
-   * @param {string} [params.note=''] - Catatan opsional.
-   * @param {string} params.occurredAt - Waktu transaksi (ISO/Asia/Jakarta).
+   * @param {object} params
+   * @param {string} params.id - UUID item transaksi dari client.
+   * @param {string} params.description - Deskripsi item (1–100 code point setelah normalisasi).
+   * @param {number} params.amount - Nominal Rupiah safe integer (1 .. Number.MAX_SAFE_INTEGER).
+   * @param {string} params.category - Nama kategori persis (divalidasi terhadap type grup oleh TransactionGroup/TransactionValidator).
+   * @param {number | null} [params.displayNo=null] - Nomor tampilan permanen dari database (> 0).
+   * @param {string | null} [params.createdAt=null] - Timestamp pembuatan (ISO, tampilan saja).
+   * @param {string | null} [params.updatedAt=null] - Timestamp perubahan (ISO, tampilan saja).
    */
   constructor(params) {
     const check = validateTransactionItemInput(params);
     if (!check.ok) {
-      const err = new Error(check.error.reason);
+      const err = new Error(
+        `Invalid TransactionItem (${check.error.field}: ${check.error.code})`
+      );
       err.code = check.error.code;
+      err.field = check.error.field;
+      if (check.error.maxLength !== undefined) {
+        err.maxLength = check.error.maxLength;
+      }
+      if (check.error.actualLength !== undefined) {
+        err.actualLength = check.error.actualLength;
+      }
       throw err;
     }
 
-    const { id, type, amount, category, note, occurredAt } = check.value;
+    const { id, displayNo, description, amount, category, createdAt, updatedAt } =
+      check.value;
 
-    this.id = id;
-    this.type = type;
-    this.amount = amount;
-    this.category = category;
-    this.note = note;
-    this.occurredAt = occurredAt;
+    this.#id = id;
+    this.#displayNo = displayNo;
+    this.#description = description;
+    this.#amount = amount;
+    this.#category = category;
+    this.#createdAt = createdAt;
+    this.#updatedAt = updatedAt;
 
     Object.freeze(this);
   }
-}
 
-/**
-   * Mengecek apakah transaksi bertipe pemasukan.
-   * @returns {boolean}
-   */
-  isIncome() 
-  {
-    return this.type === TRANSACTION_TYPES.INCOME;
+  /** @returns {string} */
+  get id() {
+    return this.#id;
+  }
+
+  /** @returns {number | null} */
+  get displayNo() {
+    return this.#displayNo;
   }
 
   /**
-   * Mengecek apakah transaksi bertipe pengeluaran.
-   * @returns {boolean}
+   * ID tampilan turunan (`id_001` dst.), atau `null` bila belum disimpan ke database.
+   * @returns {string | null}
    */
-  isExpense()
-  {
-    return this.type === TRANSACTION_TYPES.EXPENSE;
+  get displayId() {
+    return this.#displayNo === null ? null : formatItemDisplayId(this.#displayNo);
+  }
+
+  /** @returns {string} */
+  get description() {
+    return this.#description;
+  }
+
+  /** @returns {number} */
+  get amount() {
+    return this.#amount;
+  }
+
+  /** @returns {string} */
+  get category() {
+    return this.#category;
+  }
+
+  /** @returns {string | null} */
+  get createdAt() {
+    return this.#createdAt;
+  }
+
+  /** @returns {string | null} */
+  get updatedAt() {
+    return this.#updatedAt;
   }
 
   /**
-   * Mengembalikan nominal bertanda: positif untuk income, negatif untuk expense.
-   * @returns {number}
-   */
-  getSignedAmount() 
-  {
-    return this.isExpense() ? -this.amount : this.amount;
-  }
-
-  /**
-   * Membuat instance TransactionItem baru dengan perubahan sebagian properti (immutable update).
+   * Membuat instance baru dengan pembaruan description, amount, dan/atau category.
+   * UUID, displayNo, createdAt, dan updatedAt dipertahankan (PRD TX-2, TX-8; BL-01 O-6).
    *
-   * @param {Partial<{ type: string, amount: number, category: string, note: string, occurredAt: string }>} patch
+   * @param {Partial<{ description: string, amount: number, category: string }>} [patch={}]
    * @returns {TransactionItem}
    */
-  withUpdates(patch = {}) 
-  {
+  withUpdates(patch = {}) {
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+      const err = new Error('Patch pembaruan TransactionItem harus berupa objek.');
+      err.code = 'item_invalid';
+      err.field = 'patch';
+      throw err;
+    }
+
     return new TransactionItem({
-      id: this.id,
-      type: patch.type ?? this.type,
-      amount: patch.amount ?? this.amount,
-      category: patch.category ?? this.category,
-      note: patch.note ?? this.note,
-      occurredAt: patch.occurredAt ?? this.occurredAt,
+      id: this.#id,
+      displayNo: this.#displayNo,
+      description:
+        'description' in patch && patch.description !== undefined
+          ? patch.description
+          : this.#description,
+      amount:
+        'amount' in patch && patch.amount !== undefined
+          ? patch.amount
+          : this.#amount,
+      category:
+        'category' in patch && patch.category !== undefined
+          ? patch.category
+          : this.#category,
+      createdAt: this.#createdAt,
+      updatedAt: this.#updatedAt,
     });
   }
 
-  
+  /**
+   * Mengembalikan representasi DraftItem polos tanpa field milik server (BL-01 §1.3, §2.2).
+   *
+   * @returns {{ id: string, description: string, amount: number, category: string }}
+   */
+  toDraft() {
+    return {
+      id: this.#id,
+      description: this.#description,
+      amount: this.#amount,
+      category: this.#category,
+    };
+  }
+
+  /**
+   * Mengonversi instance menjadi objek polos read model siap serialisasi JSON (BL-01 §3.3).
+   *
+   * @returns {{ id: string, displayNo: number | null, description: string, amount: number, category: string, createdAt: string | null, updatedAt: string | null }}
+   */
+  toJSON() {
+    return {
+      id: this.#id,
+      displayNo: this.#displayNo,
+      description: this.#description,
+      amount: this.#amount,
+      category: this.#category,
+      createdAt: this.#createdAt,
+      updatedAt: this.#updatedAt,
+    };
+  }
+
+  /**
+   * Membuat TransactionItem dari objek mentah/JSON secara aman tanpa melempar exception.
+   *
+   * @param {unknown} raw
+   * @returns {{ ok: true, value: TransactionItem } | { ok: false, error: { code: string, field: string, maxLength?: number, actualLength?: number } }}
+   */
+  static fromJSON(raw) {
+    const check = validateTransactionItemInput(raw);
+    if (!check.ok) {
+      return check;
+    }
+
+    return {
+      ok: true,
+      value: new TransactionItem(check.value),
+    };
+  }
+}
