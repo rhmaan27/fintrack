@@ -84,3 +84,45 @@ export function parseAmount(raw, opts = {}) {
 
   return validateAmount(base * multiplier, opts);
 }
+
+/**
+ * Menjumlahkan dua nominal bulat aman dengan pengecekan overflow.
+ * @param {number} a
+ * @param {number} b
+ * @returns {{ ok: true, value: number } | { ok: false, error: { code: string, reason: string } }}
+ */
+export function safeAddAmounts(a, b) {
+  const checkA = validateAmount(a, { min: 0 });
+  if (!checkA.ok) return checkA;
+  const checkB = validateAmount(b, { min: 0 });
+  if (!checkB.ok) return checkB;
+
+  if (a > MAX_SAFE_AMOUNT - b) {
+    return {
+      ok: false,
+      error: { code: 'amount_overflow', reason: 'Hasil penjumlahan melebihi batas aman.' },
+    };
+  }
+  return { ok: true, value: a + b };
+}
+
+/**
+ * Mengurangkan dua nominal bulat aman (`a - b`) tanpa menghasilkan angka negatif.
+ * @param {number} a
+ * @param {number} b
+ * @returns {{ ok: true, value: number } | { ok: false, error: { code: string, reason: string } }}
+ */
+export function safeSubtractAmounts(a, b) {
+  const checkA = validateAmount(a, { min: 0 });
+  if (!checkA.ok) return checkA;
+  const checkB = validateAmount(b, { min: 0 });
+  if (!checkB.ok) return checkB;
+
+  if (b > a) {
+    return {
+      ok: false,
+      error: { code: 'amount_underflow', reason: 'Hasil pengurangan tidak boleh negatif.' },
+    };
+  }
+  return { ok: true, value: a - b };
+}
