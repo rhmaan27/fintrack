@@ -137,3 +137,44 @@ export class TransactionItem {
     Object.freeze(this);
   }
 }
+
+/**
+   * Mengecek apakah transaksi bertipe pemasukan.
+   * @returns {boolean}
+   */
+  isIncome() {
+    return this.type === TRANSACTION_TYPES.INCOME;
+  }
+
+  /**
+   * Mengecek apakah transaksi bertipe pengeluaran.
+   * @returns {boolean}
+   */
+  isExpense() {
+    return this.type === TRANSACTION_TYPES.EXPENSE;
+  }
+
+  /**
+   * Mengembalikan nominal bertanda: positif untuk income, negatif untuk expense.
+   * @returns {number}
+   */
+  getSignedAmount() {
+    return this.isExpense() ? -this.amount : this.amount;
+  }
+
+  /**
+   * Membuat instance TransactionItem baru dengan perubahan sebagian properti (immutable update).
+   *
+   * @param {Partial<{ type: string, amount: number, category: string, note: string, occurredAt: string }>} patch
+   * @returns {TransactionItem}
+   */
+  withUpdates(patch = {}) {
+    return new TransactionItem({
+      id: this.id,
+      type: patch.type ?? this.type,
+      amount: patch.amount ?? this.amount,
+      category: patch.category ?? this.category,
+      note: patch.note ?? this.note,
+      occurredAt: patch.occurredAt ?? this.occurredAt,
+    });
+  }
