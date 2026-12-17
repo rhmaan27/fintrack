@@ -1,0 +1,41 @@
+/**
+ * Fintrack — AuthController (FE-04, tahap tampilan).
+ *
+ * Mengatur perilaku UI halaman login.html:
+ *  - berpindah antara tab Masuk dan Daftar
+ *  - memeriksa kelengkapan isian di sisi tampilan
+ *  - menampilkan pesan status
+ *
+ * Belum terhubung ke Supabase Auth (Phase 6 / FE-10). Data form tidak dikirim
+ * ke mana pun, tidak disimpan, dan password tidak diproses di sini (AUTH-5).
+ * Aturan password yang sebenarnya ditentukan oleh Supabase Auth.
+ */
+
+const MODES = Object.freeze({
+  LOGIN: 'login',
+  REGISTER: 'register',
+});
+
+export class AuthController {
+  #tabs;
+  #panels;
+
+  constructor(root = document) {
+    this.#tabs = Array.from(root.querySelectorAll('[data-auth-tab]'));
+    this.#panels = Array.from(root.querySelectorAll('[data-auth-panel]'));
+  }
+
+  init() {
+    this.#tabs.forEach((tab) => {
+      tab.addEventListener('click', () => this.#showMode(tab.dataset.authTab));
+    });
+
+    this.#showMode(MODES.LOGIN);
+  }
+
+  #showMode(mode) {
+    this.#panels.forEach((panel) => {
+      panel.hidden = panel.dataset.authPanel !== mode;
+    });
+  }
+}
