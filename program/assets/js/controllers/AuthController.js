@@ -19,10 +19,12 @@ const MODES = Object.freeze({
 export class AuthController {
   #tabs;
   #panels;
+  #message;
 
   constructor(root = document) {
     this.#tabs = Array.from(root.querySelectorAll('[data-auth-tab]'));
     this.#panels = Array.from(root.querySelectorAll('[data-auth-panel]'));
+    this.#message = root.querySelector('#auth-message');
   }
 
   init() {
@@ -43,5 +45,17 @@ export class AuthController {
     this.#panels.forEach((panel) => {
       panel.hidden = panel.dataset.authPanel !== mode;
     });
+
+    this.#setMessage('');
+  }
+
+  #setMessage(text, state = 'info') {
+    if (!this.#message) return;
+    this.#message.textContent = text;
+    if (text) {
+      this.#message.dataset.state = state;
+    } else {
+      delete this.#message.dataset.state;
+    }
   }
 }
