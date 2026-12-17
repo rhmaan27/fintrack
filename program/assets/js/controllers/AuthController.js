@@ -16,20 +16,30 @@ const MODES = Object.freeze({
   REGISTER: 'register',
 });
 
+const MESSAGES = Object.freeze({
+  notConnected: 'Tampilan siap. Autentikasi belum terhubung ke server pada tahap ini.',
+});
+
 export class AuthController {
   #tabs;
   #panels;
+  #forms;
   #message;
 
   constructor(root = document) {
     this.#tabs = Array.from(root.querySelectorAll('[data-auth-tab]'));
     this.#panels = Array.from(root.querySelectorAll('[data-auth-panel]'));
+    this.#forms = Array.from(root.querySelectorAll('#login-form, #register-form'));
     this.#message = root.querySelector('#auth-message');
   }
 
   init() {
     this.#tabs.forEach((tab) => {
       tab.addEventListener('click', () => this.#showMode(tab.dataset.authTab));
+    });
+
+    this.#forms.forEach((form) => {
+      form.addEventListener('submit', (event) => this.#handleSubmit(event));
     });
 
     this.#showMode(MODES.LOGIN);
@@ -47,6 +57,12 @@ export class AuthController {
     });
 
     this.#setMessage('');
+  }
+
+  #handleSubmit(event) {
+    // Cegah pengiriman bawaan browser: data form tidak boleh masuk ke URL.
+    event.preventDefault();
+    this.#setMessage(MESSAGES.notConnected, 'info');
   }
 
   #setMessage(text, state = 'info') {
