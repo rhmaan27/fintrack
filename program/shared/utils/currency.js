@@ -1,131 +1,17 @@
 export const MAX_SAFE_AMOUNT = Number.MAX_SAFE_INTEGER;
+export const MIN_SAFE_AMOUNT = Number.MIN_SAFE_INTEGER;
 
-/**
- * Memvalidasi nominal Rupiah berupa bilangan bulat aman.
- * @param {unknown} value
- * @param {{ min?: number, max?: number }} [opts]
- * @returns {{ ok: true, value: number } | { ok: false, error: { code: string, reason: string } }}
- */
-export function validateAmount(value, { min = 1, max = MAX_SAFE_AMOUNT } = {}) {
-  if (typeof value !== 'number' || !Number.isInteger(value)) {
-    return {
-      ok: false,
-      error: { code: 'invalid_amount', reason: 'Nominal harus berupa bilangan bulat.' },
-    };
-  }
-  if (!Number.isSafeInteger(value) || value > max) {
-    return {
-      ok: false,
-      error: { code: 'amount_out_of_range', reason: 'Nominal melebihi batas aman.' },
-    };
-  }
-  if (value < min) {
-    return {
-      ok: false,
-      error: { code: 'invalid_amount', reason: `Nominal minimal ${min}.` },
-    };
-  }
-  return { ok: true, value };
-}
+const UNIT_EXPONENT = Object.freeze({
+  k: 3,
+  rb: 3,
+  ribu: 3,
+  jt: 6,
+  juta: 6,
+});
 
-/**
- * Mem-parse string nominal ketat (tanpa spasi di tengah dan tanpa unit m/miliar).
- * Mendukung angka polos, pemisah ribuan titik, serta sufiks k/rb/jt.
- * @param {unknown} raw
- * @param {{ min?: number, max?: number }} [opts]
- * @returns {{ ok: true, value: number } | { ok: false, error: { code: string, reason: string } }}
- */
-export function parseAmount(raw, opts = {}) {
-  if (typeof raw !== 'string') {
-    return {
-      ok: false,
-      error: { code: 'invalid_amount', reason: 'Input nominal harus berupa teks.' },
-    };
-  }
-
-  const text = raw.trim().toLowerCase();
-  if (text === '') {
-    return {
-      ok: false,
-      error: { code: 'invalid_amount', reason: 'Nominal tidak boleh kosong.' },
-    };
-  }
-  if (/\s/.test(text)) {
-    return {
-      ok: false,
-      error: { code: 'invalid_amount', reason: 'Nominal tidak boleh mengandung spasi.' },
-    };
-  }
-  if (/(m|miliar)$/.test(text)) {
-    return {
-      ok: false,
-      error: { code: 'unsupported_unit', reason: 'Satuan m/miliar tidak didukung.' },
-    };
-  }
-
-  const match = /^(\d{1,3}(?:\.\d{3})*|\d+)(k|rb|jt)?$/.exec(text);
-  if (!match) {
-    return {
-      ok: false,
-      error: { code: 'invalid_amount', reason: 'Format nominal tidak valid.' },
-    };
-  }
-
-  const base = Number(match[1].replace(/\./g, ''));
-  const unit = match[2];
-  const multiplier = unit === 'jt' ? 1_000_000 : unit === 'k' || unit === 'rb' ? 1_000 : 1;
-
-  if (!Number.isSafeInteger(base) || base > Math.floor(MAX_SAFE_AMOUNT / multiplier)) {
-    return {
-      ok: false,
-      error: { code: 'amount_out_of_range', reason: 'Nominal melebihi batas aman.' },
-    };
-  }
-
-  return validateAmount(base * multiplier, opts);
-}
-
-/**
- * Menjumlahkan dua nominal bulat aman dengan pengecekan overflow.
- * @param {number} a
- * @param {number} b
- * @returns {{ ok: true, value: number } | { ok: false, error: { code: string, reason: string } }}
- */
-export function safeAddAmounts(a, b) {
-  const checkA = validateAmount(a, { min: 0 });
-  if (!checkA.ok) return checkA;
-  const checkB = validateAmount(b, { min: 0 });
-  if (!checkB.ok) return checkB;
-
-  if (a > MAX_SAFE_AMOUNT - b) {
-    return {
-      ok: false,
-      error: { code: 'amount_overflow', reason: 'Hasil penjumlahan melebihi batas aman.' },
-    };
-  }
-  return { ok: true, value: a + b };
-}
-
-/**
- * Mengurangkan dua nominal bulat aman (`a - b`) tanpa menghasilkan angka negatif.
- * @param {number} a
- * @param {number} b
- * @returns {{ ok: true, value: number } | { ok: false, error: { code: string, reason: string } }}
- */
-export function safeSubtractAmounts(a, b) {
-  const checkA = validateAmount(a, { min: 0 });
-  if (!checkA.ok) return checkA;
-  const checkB = validateAmount(b, { min: 0 });
-  if (!checkB.ok) return checkB;
-
-  if (b > a) {
-    return {
-      ok: false,
-      error: { code: 'amount_underflow', reason: 'Hasil pengurangan tidak boleh negatif.' },
-    };
-  }
-  return { ok: true, value: a - b };
-}
+const UNSUPPORTED_UNIT_REGEX = /\d(?:m|miliar|milyar|t|triliun)$/;
+const AMOUNT_TOKEN_REGEX =
+  /^(rp)?(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d+))?(k|rb|ribu|jt|juta)?$/;
 
 const rupiahFormatter = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -134,12 +20,269 @@ const rupiahFormatter = new Intl.NumberFormat('id-ID', {
 });
 
 /**
- * Memformat nominal bulat aman menjadi string Rupiah untuk tampilan.
+ * Memvalidasi nominal Rupiah berupa bilangan bulat aman (BL-01 N-1..N-8 & §7.4).
+ *
+ * @param {unknown} value
+ * @param {{ min?: number, max?: number }} [opts]
+ * @returns {{ ok: true, value: number } | { ok: false, error: { code: 'amount_invalid' | 'amount_out_of_range', reason: string } }}
+ */
+export function validateAmount(value, { min = 1, max = MAX_SAFE_AMOUNT } = {}) {
+  if (typeof value !== 'number' || !Number.isInteger(value)) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Nominal harus berupa bilangan bulat.',
+      },
+    };
+  }
+
+  if (!Number.isSafeInteger(value) || value > max || (min < 0 && value < min)) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_out_of_range',
+        reason: 'Nominal berada di luar batas aman.',
+      },
+    };
+  }
+
+  if (value < min) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: `Nominal minimal ${min}.`,
+      },
+    };
+  }
+
+  return { ok: true, value: value === 0 ? 0 : value };
+}
+
+/**
+ * Mem-parse token string nominal Rupiah sesuai PRD SI-4 & SI-5 (tanpa spasi di tengah).
+ * Mendukung prefiks `Rp`, pemisah ribuan titik, desimal koma dengan satuan, serta sufiks `k/rb/ribu/jt/juta`.
+ * Secara default menolak angka polos tanpa satuan dan tanpa `Rp` (gunakan `{ allowPlainNumber: true }` untuk form manual).
+ *
+ * @param {unknown} raw
+ * @param {{ min?: number, max?: number, allowPlainNumber?: boolean }} [opts]
+ * @returns {{ ok: true, value: number } | { ok: false, error: { code: 'amount_invalid' | 'amount_out_of_range', reason: string } }}
+ */
+export function parseAmount(raw, opts = {}) {
+  const { min = 1, max = MAX_SAFE_AMOUNT, allowPlainNumber = false } = opts ?? {};
+
+  if (typeof raw !== 'string') {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Input nominal harus berupa teks.',
+      },
+    };
+  }
+
+  const text = raw.trim().toLowerCase();
+  if (text === '') {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Nominal tidak boleh kosong.',
+      },
+    };
+  }
+
+  if (/\s/.test(text)) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Nominal tidak boleh mengandung spasi.',
+      },
+    };
+  }
+
+  const match = AMOUNT_TOKEN_REGEX.exec(text);
+  if (!match) {
+    if (UNSUPPORTED_UNIT_REGEX.test(text)) {
+      return {
+        ok: false,
+        error: {
+          code: 'amount_invalid',
+          reason: 'Satuan m/miliar/triliun tidak didukung.',
+        },
+      };
+    }
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Format nominal tidak valid.',
+      },
+    };
+  }
+
+  const [, rpPrefix, intPart, fracPart = '', unit = ''] = match;
+  const hasRp = Boolean(rpPrefix);
+  const hasUnit = Boolean(unit);
+
+  if (!hasRp && !hasUnit && !allowPlainNumber) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Nominal Smart Input wajib menyertakan prefiks Rp atau satuan (k/rb/ribu/jt/juta).',
+      },
+    };
+  }
+
+  const scale = hasUnit ? UNIT_EXPONENT[unit] : 0;
+
+  if (fracPart !== '' && scale === 0) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Nominal Rupiah tidak mendukung pecahan desimal tanpa satuan.',
+      },
+    };
+  }
+
+  const intDigits = intPart.replace(/\./g, '');
+  const trimmedFrac = fracPart.replace(/0+$/, '');
+
+  if (trimmedFrac.length > scale) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Nominal harus menghasilkan bilangan bulat Rupiah.',
+      },
+    };
+  }
+
+  const scaledDigits =
+    scale === 0
+      ? intDigits
+      : `${intDigits}${trimmedFrac.padEnd(scale, '0')}`;
+
+  const bigAmount = BigInt(scaledDigits);
+  if (bigAmount > BigInt(MAX_SAFE_AMOUNT)) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_out_of_range',
+        reason: 'Nominal melebihi batas aman.',
+      },
+    };
+  }
+
+  return validateAmount(Number(bigAmount), { min, max });
+}
+
+/**
+ * Menjumlahkan dua nominal bulat aman dengan pengecekan overflow/underflow (`amount_out_of_range`).
+ *
+ * @param {number} a
+ * @param {number} b
+ * @param {{ min?: number }} [opts]
+ * @returns {{ ok: true, value: number } | { ok: false, error: { code: 'amount_invalid' | 'amount_out_of_range', reason: string } }}
+ */
+export function safeAddAmounts(a, b, { min = 0 } = {}) {
+  const checkA = validateAmount(a, { min });
+  if (!checkA.ok) return checkA;
+
+  const checkB = validateAmount(b, { min });
+  if (!checkB.ok) return checkB;
+
+  if (b > 0 && a > MAX_SAFE_AMOUNT - b) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_out_of_range',
+        reason: 'Hasil penjumlahan melebihi batas aman.',
+      },
+    };
+  }
+
+  if (b < 0 && a < MIN_SAFE_AMOUNT - b) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_out_of_range',
+        reason: 'Hasil penjumlahan melewati batas aman negatif.',
+      },
+    };
+  }
+
+  const sum = a + b;
+  return { ok: true, value: sum === 0 ? 0 : sum };
+}
+
+/**
+ * Mengurangkan dua nominal bulat aman (`a - b`).
+ * Secara default menolak hasil negatif; gunakan `{ allowNegative: true }` untuk perhitungan saldo/net cash flow.
+ *
+ * @param {number} a
+ * @param {number} b
+ * @param {{ allowNegative?: boolean }} [opts]
+ * @returns {{ ok: true, value: number } | { ok: false, error: { code: 'amount_invalid' | 'amount_out_of_range', reason: string } }}
+ */
+export function safeSubtractAmounts(a, b, { allowNegative = false } = {}) {
+  const min = allowNegative ? MIN_SAFE_AMOUNT : 0;
+
+  const checkA = validateAmount(a, { min });
+  if (!checkA.ok) return checkA;
+
+  const checkB = validateAmount(b, { min });
+  if (!checkB.ok) return checkB;
+
+  if (!allowNegative && b > a) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_out_of_range',
+        reason: 'Hasil pengurangan tidak boleh negatif.',
+      },
+    };
+  }
+
+  if (b < 0 && a > MAX_SAFE_AMOUNT + b) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_out_of_range',
+        reason: 'Hasil pengurangan melebihi batas aman.',
+      },
+    };
+  }
+
+  if (b > 0 && a < MIN_SAFE_AMOUNT + b) {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_out_of_range',
+        reason: 'Hasil pengurangan melewati batas aman negatif.',
+      },
+    };
+  }
+
+  const diff = a - b;
+  return { ok: true, value: diff === 0 ? 0 : diff };
+}
+
+/**
+ * Memformat nominal bulat aman (termasuk saldo negatif hingga MIN_SAFE_AMOUNT) menjadi string Rupiah.
+ *
  * @param {number} amount
  * @returns {string}
  */
 export function formatRupiah(amount) {
-  const check = validateAmount(amount, { min: 0 });
+  const check = validateAmount(amount, {
+    min: MIN_SAFE_AMOUNT,
+    max: MAX_SAFE_AMOUNT,
+  });
   if (!check.ok) {
     throw new RangeError(check.error.reason);
   }
