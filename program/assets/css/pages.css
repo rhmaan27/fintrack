@@ -81,3 +81,12 @@
 .auth-panel .btn {
   width: 100%;
 }
+
+
+/* ---------- Tablet dan desktop (>= 640px, sama dengan layout.css) ---------- */
+@media (min-width: 640px) {
+  .auth-page {
+    align-items: center;
+    padding: var(--space-6);
+  }
+}
