@@ -73,6 +73,11 @@
   font-size: var(--font-size-sm);
 }
 
+.auth-message[data-state="error"] {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
 .auth-panel .btn {
   width: 100%;
 }
