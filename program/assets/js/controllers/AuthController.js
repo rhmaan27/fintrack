@@ -20,6 +20,8 @@ const MESSAGES = Object.freeze({
   emailRequired: 'Email wajib diisi.',
   emailInvalid: 'Format email tidak valid.',
   passwordRequired: 'Password wajib diisi.',
+  confirmRequired: 'Konfirmasi password wajib diisi.',
+  confirmMismatch: 'Konfirmasi password tidak sama dengan password.',
   notConnected: 'Tampilan siap. Autentikasi belum terhubung ke server pada tahap ini.',
 });
 
@@ -69,7 +71,8 @@ export class AuthController {
     event.preventDefault();
     this.#clearFormErrors(form);
 
-    const problem = this.#findProblem(form);
+    const mode = form.id === 'register-form' ? MODES.REGISTER : MODES.LOGIN;
+    const problem = this.#findProblem(form, mode);
 
     if (problem) {
       this.#markInvalid(problem.field);
@@ -82,7 +85,7 @@ export class AuthController {
   }
 
   /** Mengembalikan masalah pertama yang ditemukan, atau null bila isian lengkap. */
-  #findProblem(form) {
+  #findProblem(form, mode) {
     const email = form.elements.email;
     const password = form.elements.password;
 
@@ -94,6 +97,16 @@ export class AuthController {
     }
     if (password.validity.valueMissing) {
       return { field: password, text: MESSAGES.passwordRequired };
+    }
+
+    if (mode === MODES.REGISTER) {
+      const confirm = form.elements.passwordConfirm;
+      if (confirm.validity.valueMissing) {
+        return { field: confirm, text: MESSAGES.confirmRequired };
+      }
+      if (confirm.value !== password.value) {
+        return { field: confirm, text: MESSAGES.confirmMismatch };
+      }
     }
 
     return null;
