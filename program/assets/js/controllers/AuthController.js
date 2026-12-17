@@ -17,6 +17,9 @@ const MODES = Object.freeze({
 });
 
 const MESSAGES = Object.freeze({
+  emailRequired: 'Email wajib diisi.',
+  emailInvalid: 'Format email tidak valid.',
+  passwordRequired: 'Password wajib diisi.',
   notConnected: 'Tampilan siap. Autentikasi belum terhubung ke server pada tahap ini.',
 });
 
@@ -39,7 +42,8 @@ export class AuthController {
     });
 
     this.#forms.forEach((form) => {
-      form.addEventListener('submit', (event) => this.#handleSubmit(event));
+      form.addEventListener('submit', (event) => this.#handleSubmit(event, form));
+      form.addEventListener('input', (event) => this.#clearFieldError(event.target));
     });
 
     this.#showMode(MODES.LOGIN);
@@ -57,12 +61,58 @@ export class AuthController {
     });
 
     this.#setMessage('');
+    this.#forms.forEach((form) => this.#clearFormErrors(form));
   }
 
-  #handleSubmit(event) {
+  #handleSubmit(event, form) {
     // Cegah pengiriman bawaan browser: data form tidak boleh masuk ke URL.
     event.preventDefault();
+    this.#clearFormErrors(form);
+
+    const problem = this.#findProblem(form);
+
+    if (problem) {
+      this.#markInvalid(problem.field);
+      this.#setMessage(problem.text, 'error');
+      problem.field.focus();
+      return;
+    }
+
     this.#setMessage(MESSAGES.notConnected, 'info');
+  }
+
+  /** Mengembalikan masalah pertama yang ditemukan, atau null bila isian lengkap. */
+  #findProblem(form) {
+    const email = form.elements.email;
+    const password = form.elements.password;
+
+    if (email.validity.valueMissing) {
+      return { field: email, text: MESSAGES.emailRequired };
+    }
+    if (email.validity.typeMismatch) {
+      return { field: email, text: MESSAGES.emailInvalid };
+    }
+    if (password.validity.valueMissing) {
+      return { field: password, text: MESSAGES.passwordRequired };
+    }
+
+    return null;
+  }
+
+  #markInvalid(field) {
+    field.setAttribute('aria-invalid', 'true');
+  }
+
+  #clearFieldError(field) {
+    if (field instanceof HTMLElement && field.hasAttribute('aria-invalid')) {
+      field.removeAttribute('aria-invalid');
+    }
+  }
+
+  #clearFormErrors(form) {
+    form.querySelectorAll('[aria-invalid]').forEach((field) => {
+      field.removeAttribute('aria-invalid');
+    });
   }
 
   #setMessage(text, state = 'info') {
