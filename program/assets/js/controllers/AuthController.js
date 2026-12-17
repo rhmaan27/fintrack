@@ -34,6 +34,12 @@ export class AuthController {
   }
 
   #showMode(mode) {
+    this.#tabs.forEach((tab) => {
+      const active = tab.dataset.authTab === mode;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-pressed', String(active));
+    });
+
     this.#panels.forEach((panel) => {
       panel.hidden = panel.dataset.authPanel !== mode;
     });
