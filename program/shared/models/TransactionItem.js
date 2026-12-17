@@ -142,7 +142,8 @@ export class TransactionItem {
    * Mengecek apakah transaksi bertipe pemasukan.
    * @returns {boolean}
    */
-  isIncome() {
+  isIncome() 
+  {
     return this.type === TRANSACTION_TYPES.INCOME;
   }
 
@@ -150,7 +151,8 @@ export class TransactionItem {
    * Mengecek apakah transaksi bertipe pengeluaran.
    * @returns {boolean}
    */
-  isExpense() {
+  isExpense()
+  {
     return this.type === TRANSACTION_TYPES.EXPENSE;
   }
 
@@ -158,7 +160,8 @@ export class TransactionItem {
    * Mengembalikan nominal bertanda: positif untuk income, negatif untuk expense.
    * @returns {number}
    */
-  getSignedAmount() {
+  getSignedAmount() 
+  {
     return this.isExpense() ? -this.amount : this.amount;
   }
 
@@ -168,7 +171,8 @@ export class TransactionItem {
    * @param {Partial<{ type: string, amount: number, category: string, note: string, occurredAt: string }>} patch
    * @returns {TransactionItem}
    */
-  withUpdates(patch = {}) {
+  withUpdates(patch = {}) 
+  {
     return new TransactionItem({
       id: this.id,
       type: patch.type ?? this.type,
@@ -178,3 +182,5 @@ export class TransactionItem {
       occurredAt: patch.occurredAt ?? this.occurredAt,
     });
   }
+
+  
