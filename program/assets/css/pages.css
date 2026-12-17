@@ -8,9 +8,9 @@
 /* ---------- Login / Register ---------- */
 .auth-page {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  padding: var(--space-4);
+  padding: var(--space-8) var(--space-4);
   background: var(--color-primary-50);
 }
 
