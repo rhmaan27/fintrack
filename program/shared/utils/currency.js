@@ -126,3 +126,22 @@ export function safeSubtractAmounts(a, b) {
   }
   return { ok: true, value: a - b };
 }
+
+const rupiahFormatter = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  maximumFractionDigits: 0,
+});
+
+/**
+ * Memformat nominal bulat aman menjadi string Rupiah untuk tampilan.
+ * @param {number} amount
+ * @returns {string}
+ */
+export function formatRupiah(amount) {
+  const check = validateAmount(amount, { min: 0 });
+  if (!check.ok) {
+    throw new RangeError(check.error.reason);
+  }
+  return rupiahFormatter.format(check.value);
+}
