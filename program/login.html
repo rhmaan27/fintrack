@@ -55,5 +55,10 @@
   </main>
 
   <noscript>Fintrack membutuhkan JavaScript untuk berjalan.</noscript>
+
+  <script type="module">
+    import { AuthController } from './assets/js/controllers/AuthController.js';
+    new AuthController(document).init();
+  </script>
 </body>
 </html>

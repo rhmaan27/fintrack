@@ -101,6 +101,11 @@
   border-color: var(--color-danger);
 }
 
+.form-field [aria-invalid="true"]:focus {
+  outline-color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
 .form-hint {
   font-size: var(--font-size-xs);
   color: var(--color-text-subtle);
