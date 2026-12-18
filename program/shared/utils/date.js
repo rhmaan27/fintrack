@@ -69,7 +69,10 @@ export function validateIsoDate(value) {
   if (!isValidIsoDate(value)) {
     return {
       ok: false,
-      error: { code: 'date_invalid' },
+      error: {
+        code: 'date_invalid',
+        reason: 'Tanggal harus berformat YYYY-MM-DD dan merupakan tanggal kalender yang valid.',
+      },
     };
   }
   return { ok: true, value };
@@ -130,7 +133,10 @@ export function validateTransactionDate(value, context = {}) {
     if (dateCheck.value > today) {
       return {
         ok: false,
-        error: { code: 'date_in_future' },
+        error: {
+          code: 'date_in_future',
+          reason: 'Tanggal transaksi tidak boleh melebihi hari ini.',
+        },
       };
     }
   }
@@ -140,7 +146,10 @@ export function validateTransactionDate(value, context = {}) {
     if (dateCheck.value < trackingStartDate) {
       return {
         ok: false,
-        error: { code: 'date_before_tracking_start' },
+        error: {
+          code: 'date_before_tracking_start',
+          reason: 'Tanggal transaksi tidak boleh sebelum tanggal mulai pencatatan.',
+        },
       };
     }
   }
