@@ -167,8 +167,13 @@ export function parseAmount(raw, opts = {}) {
       ? intDigits
       : `${intDigits}${trimmedFrac.padEnd(scale, '0')}`;
 
-  const bigAmount = BigInt(scaledDigits);
-  if (bigAmount > BigInt(MAX_SAFE_AMOUNT)) {
+  const normalizedDigits = scaledDigits.replace(/^0+/, '') || '0';
+  const maxSafeStr = String(MAX_SAFE_AMOUNT);
+
+  if (
+    normalizedDigits.length > maxSafeStr.length ||
+    (normalizedDigits.length === maxSafeStr.length && normalizedDigits > maxSafeStr)
+  ) {
     return {
       ok: false,
       error: {
@@ -178,7 +183,7 @@ export function parseAmount(raw, opts = {}) {
     };
   }
 
-  return validateAmount(Number(bigAmount), { min, max });
+  return validateAmount(Number(normalizedDigits), { min, max });
 }
 
 /**
