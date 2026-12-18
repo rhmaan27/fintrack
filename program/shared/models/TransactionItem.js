@@ -35,14 +35,22 @@ export function validateTransactionItemInput(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     return {
       ok: false,
-      error: { code: 'item_invalid', field: 'item' },
+      error: {
+        code: 'item_invalid',
+        field: 'item',
+        reason: 'Data item transaksi harus berupa objek.',
+      },
     };
   }
 
   if (typeof input.id !== 'string' || !UUID_REGEX.test(input.id)) {
     return {
       ok: false,
-      error: { code: 'id_invalid', field: 'id' },
+      error: {
+        code: 'id_invalid',
+        field: 'id',
+        reason: 'ID item transaksi harus berupa UUID yang valid.',
+      },
     };
   }
 
@@ -60,9 +68,17 @@ export function validateTransactionItemInput(input) {
       amountCheck.error.code === 'amount_out_of_range'
         ? 'amount_out_of_range'
         : 'amount_invalid';
+    const fallbackReason =
+      code === 'amount_out_of_range'
+        ? 'Nominal transaksi di luar rentang yang diizinkan.'
+        : 'Nominal transaksi tidak valid.';
     return {
       ok: false,
-      error: { code, field: 'amount' },
+      error: {
+        code,
+        field: 'amount',
+        reason: amountCheck.error.reason ?? fallbackReason,
+      },
     };
   }
 
@@ -74,7 +90,11 @@ export function validateTransactionItemInput(input) {
   ) {
     return {
       ok: false,
-      error: { code: 'category_invalid', field: 'category' },
+      error: {
+        code: 'category_invalid',
+        field: 'category',
+        reason: 'Kategori harus berupa string tidak kosong tanpa spasi tepi atau karakter kontrol.',
+      },
     };
   }
 
@@ -87,7 +107,11 @@ export function validateTransactionItemInput(input) {
     ) {
       return {
         ok: false,
-        error: { code: 'display_no_invalid', field: 'displayNo' },
+        error: {
+          code: 'display_no_invalid',
+          field: 'displayNo',
+          reason: 'displayNo harus berupa safe integer positif.',
+        },
       };
     }
     displayNo = input.displayNo;
@@ -98,7 +122,11 @@ export function validateTransactionItemInput(input) {
     if (typeof input.createdAt !== 'string' || input.createdAt.trim() === '') {
       return {
         ok: false,
-        error: { code: 'timestamp_invalid', field: 'createdAt' },
+        error: {
+          code: 'timestamp_invalid',
+          field: 'createdAt',
+          reason: 'createdAt harus berupa string timestamp tidak kosong.',
+        },
       };
     }
     createdAt = input.createdAt;
@@ -109,7 +137,11 @@ export function validateTransactionItemInput(input) {
     if (typeof input.updatedAt !== 'string' || input.updatedAt.trim() === '') {
       return {
         ok: false,
-        error: { code: 'timestamp_invalid', field: 'updatedAt' },
+        error: {
+          code: 'timestamp_invalid',
+          field: 'updatedAt',
+          reason: 'updatedAt harus berupa string timestamp tidak kosong.',
+        },
       };
     }
     updatedAt = input.updatedAt;
@@ -160,6 +192,9 @@ export class TransactionItem {
       );
       err.code = check.error.code;
       err.field = check.error.field;
+      if (check.error.reason !== undefined) {
+        err.reason = check.error.reason;
+      }
       if (check.error.maxLength !== undefined) {
         err.maxLength = check.error.maxLength;
       }
@@ -238,6 +273,7 @@ export class TransactionItem {
       const err = new Error('Patch pembaruan TransactionItem harus berupa objek.');
       err.code = 'item_invalid';
       err.field = 'patch';
+      err.reason = 'Patch pembaruan TransactionItem harus berupa objek.';
       throw err;
     }
 
