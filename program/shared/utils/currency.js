@@ -11,7 +11,7 @@ const UNIT_EXPONENT = Object.freeze({
 
 const UNSUPPORTED_UNIT_REGEX = /\d(?:m|miliar|milyar|t|triliun)$/;
 const AMOUNT_TOKEN_REGEX =
-  /^(rp)?(\d{1,3}(?:\.\d{3})*|\d+)(?:,(\d+))?(k|rb|ribu|jt|juta)?$/;
+  /^(rp)?([1-9]\d{0,2}(?:\.\d{3})+|0|[1-9]\d*)(?:,(\d+))?(k|rb|ribu|jt|juta)?$/;  
 
 const rupiahFormatter = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -137,6 +137,15 @@ export function parseAmount(raw, opts = {}) {
     };
   }
 
+  if (hasUnit && intPart.includes('.') && fracPart === '') {
+    return {
+      ok: false,
+      error: {
+        code: 'amount_invalid',
+        reason: 'Titik bersama satuan ambigu. Gunakan koma sebagai desimal, misalnya 2,5k.',
+      },
+    };
+  }  
   const scale = hasUnit ? UNIT_EXPONENT[unit] : 0;
 
   if (fracPart !== '' && scale === 0) {
@@ -194,7 +203,7 @@ export function parseAmount(raw, opts = {}) {
  * @param {{ min?: number }} [opts]
  * @returns {{ ok: true, value: number } | { ok: false, error: { code: 'amount_invalid' | 'amount_out_of_range', reason: string } }}
  */
-export function safeAddAmounts(a, b, { min = 0 } = {}) {
+export function safeAddAmounts(a, b, { min = MIN_SAFE_AMOUNT } = {}) {
   const checkA = validateAmount(a, { min });
   if (!checkA.ok) return checkA;
 
