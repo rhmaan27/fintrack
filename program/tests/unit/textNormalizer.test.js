@@ -97,9 +97,9 @@ describe('normalizeRequiredText', () => {
     failWith(normalizeRequiredText(undefined, 100), 'text_empty');
   });
 
-  test('bukan string ditolak dengan text_invalid', () => {
-    failWith(normalizeRequiredText(5, 100), 'text_invalid');
-    failWith(normalizeRequiredText({}, 100), 'text_invalid');
+  test('bukan string ditolak dengan text_empty', () => {
+    failWith(normalizeRequiredText(5, 100), 'text_empty');
+    failWith(normalizeRequiredText({}, 100), 'text_empty');
   });
 
   test('tab dan baris baru ditolak sebagai karakter kontrol, tidak dihapus diam-diam', () => {
@@ -148,7 +148,7 @@ describe('normalizeOptionalText', () => {
   });
 
   test('bukan string dan karakter kontrol tetap ditolak', () => {
-    failWith(normalizeOptionalText(5, 500), 'text_invalid');
+    failWith(normalizeOptionalText(5, 500), 'text_empty');
     failWith(normalizeOptionalText('a\nb', 500), 'text_control_character');
   });
 
