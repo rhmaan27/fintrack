@@ -52,6 +52,11 @@ describe('isValidIsoDate (D-1, D-2)', () => {
       assert.equal(isValidIsoDate(value), false);
     }
   });
+
+  test('tahun 0000 ditolak karena PostgreSQL tidak menerimanya', () => {
+    assert.equal(isValidIsoDate('0000-01-01'), false);
+    assert.equal(isValidIsoDate('0001-01-01'), true);
+  });
 });
 
 describe('validateIsoDate', () => {
@@ -228,6 +233,7 @@ describe('addDays', () => {
     throwsDate(() => addDays('9999-12-31', 1));
     throwsDate(() => addDays('2026-12-17', Number.MAX_SAFE_INTEGER));
     assert.equal(addDays('9999-12-30', 1), '9999-12-31');
+    throwsDate(() => addDays('0001-01-01', -1));
   });
 });
 
