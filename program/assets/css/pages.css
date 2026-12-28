@@ -169,3 +169,11 @@
   display: grid;
   gap: var(--space-3);
 }
+
+.cat-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+}
