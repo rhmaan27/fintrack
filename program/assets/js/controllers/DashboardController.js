@@ -45,6 +45,7 @@ export class DashboardController {
       this.#buildSummary(data.summary),
       this.#buildResilience(data.resilience),
       this.#buildTransactions(data.recentTransactions),
+      this.#buildCategories(data.categorySpending),
     ];
   }
 
@@ -123,6 +124,35 @@ export class DashboardController {
 
     const list = createElement('ul', 'tx-list');
     transactions.forEach((transaction) => list.append(this.#buildTransactionRow(transaction)));
+    card.append(list);
+    return card;
+  }
+
+  #buildCategories(categories) {
+    const card = createElement('section', 'card');
+    card.append(createElement('h2', 'card-title', 'Pengeluaran per kategori'));
+
+    if (categories.length === 0) {
+      card.append(createElement('p', 'empty-state', 'Belum ada pengeluaran.'));
+      return card;
+    }
+
+    const peak = Math.max(...categories.map((item) => item.amount));
+    const list = createElement('ul', 'cat-list');
+    categories.forEach((item) => {
+      const row = createElement('li', 'cat-row');
+      const head = createElement('div', 'cat-row__head');
+      head.append(createElement('span', null, item.category), createElement('span', 'amount', formatRupiah(item.amount)));
+
+      const bar = createElement('div', 'cat-row__bar');
+      bar.setAttribute('aria-hidden', 'true');
+      const fill = createElement('span', 'cat-row__fill');
+      fill.style.setProperty('--fill', `${peak > 0 ? Math.round((item.amount / peak) * 100) : 0}%`);
+      bar.append(fill);
+
+      row.append(head, bar);
+      list.append(row);
+    });
     card.append(list);
     return card;
   }
