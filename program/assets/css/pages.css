@@ -148,3 +148,14 @@
 .tx-row + .tx-row {
   border-top: 1px solid var(--color-border);
 }
+
+.tx-row__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+ 
+.tx-row__title {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
