@@ -96,6 +96,10 @@ export class MockDataService {
     return this.#copy(DEMO_CATEGORY_SPENDING);
   }
 
+  async getCashflow() {
+    return this.#copy(DEMO_CASHFLOW);
+  }
+
   async getDashboardData() {
     return { isDemo: true, notice: DEMO_NOTICE };
   }
