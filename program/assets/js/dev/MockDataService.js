@@ -72,6 +72,13 @@ const DEMO_CATEGORY_SPENDING = deepFreeze([
   { category: 'Belum Dikategorikan', amount: 10000 },
 ]);
 
+const DEMO_CASHFLOW = deepFreeze([
+  { label: 'Minggu 1', income: 3000000, expense: 800000 },
+  { label: 'Minggu 2', income: 0, expense: 300000 },
+  { label: 'Minggu 3', income: 500000, expense: 0 },
+  { label: 'Minggu 4', income: 0, expense: 295000 },
+]);
+
 export class MockDataService {
   #copy(value) {
     return structuredClone(value);
