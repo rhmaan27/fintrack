@@ -79,6 +79,12 @@ const DEMO_CASHFLOW = deepFreeze([
   { label: 'Minggu 4', income: 0, expense: 295000 },
 ]);
 
+const DEMO_RESILIENCE = deepFreeze({
+  status: 'sample',
+  estimatedDays: 60,
+  reliability: 'Sedang',
+});
+
 export class MockDataService {
   #copy(value) {
     return structuredClone(value);
