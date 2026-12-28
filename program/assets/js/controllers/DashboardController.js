@@ -44,6 +44,7 @@ export class DashboardController {
       this.#buildNotice(data.notice),
       this.#buildSummary(data.summary),
       this.#buildResilience(data.resilience),
+      this.#buildTransactions(data.recentTransactions),
     ];
   }
 
@@ -109,5 +110,20 @@ export class DashboardController {
       createElement('span', `amount amount--${transaction.type}`, `${sign}${formatRupiah(transaction.totalAmount)}`),
     );
     return row;
+  }
+
+  #buildTransactions(transactions) {
+    const card = createElement('section', 'card');
+    card.append(createElement('h2', 'card-title', 'Transaksi terbaru'));
+
+    if (transactions.length === 0) {
+      card.append(createElement('p', 'empty-state', 'Belum ada transaksi.'));
+      return card;
+    }
+
+    const list = createElement('ul', 'tx-list');
+    transactions.forEach((transaction) => list.append(this.#buildTransactionRow(transaction)));
+    card.append(list);
+    return card;
   }
 }
