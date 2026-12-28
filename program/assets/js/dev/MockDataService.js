@@ -60,6 +60,10 @@ export class MockDataService {
     return structuredClone(value);
   }
 
+  async getRecentTransactions(limit = 5) {
+    return this.#copy(DEMO_TRANSACTIONS.slice(0, limit));
+  }
+
   async getDashboardData() {
     return { isDemo: true, notice: DEMO_NOTICE };
   }
