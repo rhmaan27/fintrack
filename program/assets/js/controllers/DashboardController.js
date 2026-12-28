@@ -15,6 +15,13 @@ export class DashboardController {
   async render() {
     const page = createElement('section', 'page stack');
     page.dataset.page = 'dashboard';
+    page.append(this.#buildHeader());
     return page;
+  }
+
+  #buildHeader() {
+    const header = createElement('div', 'page-header');
+    header.append(createElement('h1', null, 'Dashboard'));
+    return header;
   }
 }
