@@ -10,6 +10,13 @@ const deepFreeze = (value) => {
 
 const DEMO_TRANSACTIONS = deepFreeze([
   {
+    id: '00000000-0000-4000-8000-000000000004', displayNo: 4, type: 'income',
+    title: 'Proyek desain', totalAmount: 500000, transactionDate: '2026-12-15', notes: null,
+    items: [
+      { id: '00000000-0000-4000-8000-0000000000f4', description: 'Proyek desain', amount: 500000, category: 'Bisnis' },
+    ],
+  },
+  {
     id: '00000000-0000-4000-8000-000000000003', displayNo: 3, type: 'expense',
     title: 'Makan dan bensin', totalAmount: 300000, transactionDate: '2026-12-10', notes: null,
     items: [
