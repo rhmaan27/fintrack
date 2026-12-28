@@ -9,6 +9,10 @@ const deepFreeze = (value) => {
 };
 
 export class MockDataService {
+  #copy(value) {
+    return structuredClone(value);
+  }
+
   async getDashboardData() {
     return { isDemo: true, notice: DEMO_NOTICE };
   }
