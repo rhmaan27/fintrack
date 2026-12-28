@@ -95,4 +95,19 @@ export class DashboardController {
     );
     return card;
   }
+
+  #buildTransactionRow(transaction) {
+    const row = createElement('li', 'tx-row');
+    const info = createElement('div', 'tx-row__info');
+    const date = createElement('time', 'tx-row__date', formatDate(transaction.transactionDate));
+    date.dateTime = transaction.transactionDate;
+    info.append(createElement('span', 'tx-row__title', transaction.title), date);
+
+    const sign = transaction.type === 'income' ? '+' : '−';
+    row.append(
+      info,
+      createElement('span', `amount amount--${transaction.type}`, `${sign}${formatRupiah(transaction.totalAmount)}`),
+    );
+    return row;
+  }
 }
