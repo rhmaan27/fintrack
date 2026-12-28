@@ -37,12 +37,14 @@ class HashRouter {
 
 class AppShell {
   #config;
+  #controllers;
   #content;
   #navLinks;
   #hasRendered = false;
 
-  constructor(config) {
+  constructor(config, controllers = {}) {
     this.#config = config;
+    this.#controllers = controllers;
     this.#content = document.getElementById('app-content');
     this.#navLinks = Array.from(document.querySelectorAll('.app-nav a[data-route]'));
   }
