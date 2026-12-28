@@ -110,7 +110,9 @@ class AppShell {
 }
 
 function bootstrap() {
-  const shell = new AppShell(APP_CONFIG);
+  const shell = new AppShell(APP_CONFIG, {
+    dashboard: () => new DashboardController(new MockDataService()),
+  });
 
   if (!shell.isReady) {
     console.error('Elemen #app-content tidak ditemukan di halaman ini.');
