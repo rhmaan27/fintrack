@@ -56,4 +56,14 @@ export class DashboardController {
     notice.setAttribute('role', 'note');
     return notice;
   }
+
+  #buildStatCard(label, amount, type) {
+    const card = createElement('div', 'card stat-card');
+    const valueClass = type ? `amount stat-card__value amount--${type}` : 'amount stat-card__value';
+    card.append(
+      createElement('h2', 'card-title', label),
+      createElement('p', valueClass, formatRupiah(amount)),
+    );
+    return card;
+  }
 }
