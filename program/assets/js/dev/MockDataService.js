@@ -55,6 +55,14 @@ const DEMO_TRANSACTIONS = deepFreeze([
   },
 ]);
 
+const DEMO_SUMMARY = deepFreeze({
+  openingBalance: 500000,
+  totalIncome: 3500000,
+  totalExpense: 1395000,
+  currentBalance: 2605000,
+  todayExpense: 45000,
+});
+
 export class MockDataService {
   #copy(value) {
     return structuredClone(value);
