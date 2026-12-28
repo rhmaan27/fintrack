@@ -41,6 +41,7 @@ class AppShell {
   #content;
   #navLinks;
   #hasRendered = false;
+  #renderToken = 0;
 
   constructor(config, controllers = {}) {
     this.#config = config;
@@ -54,6 +55,7 @@ class AppShell {
   }
 
   async showRoute(route) {
+    const token = ++this.#renderToken;
     this.#markActiveNav(route);
     document.title = `${route.title} — ${this.#config.appName}`;
 
@@ -67,7 +69,10 @@ class AppShell {
     this.#hasRendered = true;
 
     if (createController) {
-      this.#content.replaceChildren(await createController().render());
+      const page = await createController().render();
+      if (token === this.#renderToken) {
+        this.#content.replaceChildren(page);
+      }
     }
   }
 
