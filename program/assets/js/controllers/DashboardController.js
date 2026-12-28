@@ -42,6 +42,7 @@ export class DashboardController {
   #buildSections(data) {
     return [
       this.#buildNotice(data.notice),
+      this.#buildSummary(data.summary),
     ];
   }
 
@@ -65,5 +66,18 @@ export class DashboardController {
       createElement('p', valueClass, formatRupiah(amount)),
     );
     return card;
+  }
+
+  #buildSummary(summary) {
+    const group = createElement('div', 'dashboard-summary');
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', 'Ringkasan keuangan');
+    group.append(
+      this.#buildStatCard('Saldo saat ini', summary.currentBalance),
+      this.#buildStatCard('Total pemasukan', summary.totalIncome, 'income'),
+      this.#buildStatCard('Total pengeluaran', summary.totalExpense, 'expense'),
+      this.#buildStatCard('Pengeluaran hari ini', summary.todayExpense, 'expense'),
+    );
+    return group;
   }
 }
