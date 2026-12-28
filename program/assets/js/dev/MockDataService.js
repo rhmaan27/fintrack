@@ -111,6 +111,21 @@ export class MockDataService {
   }
 
   async getDashboardData() {
-    return { isDemo: true, notice: DEMO_NOTICE };
+    const [summary, recentTransactions, categorySpending, cashflow, resilience] = await Promise.all([
+      this.getSummary(),
+      this.getRecentTransactions(),
+      this.getCategorySpending(),
+      this.getCashflow(),
+      this.getResilience(),
+    ]);
+    return {
+      isDemo: true,
+      notice: DEMO_NOTICE,
+      summary,
+      recentTransactions,
+      categorySpending,
+      cashflow,
+      resilience,
+    };
   }
 }
