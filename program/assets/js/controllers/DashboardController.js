@@ -63,6 +63,7 @@ export class DashboardController {
       this.#buildTransactions(data.recentTransactions),
       this.#buildCategories(data.categorySpending),
       this.#buildChart(data.cashflow),
+      this.#buildQuickAdd(),
     ];
   }
 
@@ -257,5 +258,17 @@ export class DashboardController {
       (point) => `${point.label}: pemasukan ${formatRupiah(point.income)}, pengeluaran ${formatRupiah(point.expense)}`,
     );
     return `Grafik batang pemasukan dan pengeluaran per periode. ${parts.join('. ')}.`;
+  }
+
+  #buildQuickAdd() {
+    const card = createElement('section', 'card quick-add');
+    const link = createElement('a', 'btn btn-primary', 'Catat transaksi');
+    link.href = '#/transactions';
+    card.append(
+      createElement('h2', 'card-title', 'Catat transaksi baru'),
+      createElement('p', 'form-hint', 'Catat pemasukan atau pengeluaran baru dari halaman Transaksi.'),
+      link,
+    );
+    return card;
   }
 }
