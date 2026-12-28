@@ -72,6 +72,10 @@ export class MockDataService {
     return this.#copy(DEMO_TRANSACTIONS.slice(0, limit));
   }
 
+  async getSummary() {
+    return this.#copy(DEMO_SUMMARY);
+  }
+
   async getDashboardData() {
     return { isDemo: true, notice: DEMO_NOTICE };
   }
