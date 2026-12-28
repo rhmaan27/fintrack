@@ -106,6 +106,10 @@ export class MockDataService {
     return this.#copy(DEMO_CASHFLOW);
   }
 
+  async getResilience() {
+    return this.#copy(DEMO_RESILIENCE);
+  }
+
   async getDashboardData() {
     return { isDemo: true, notice: DEMO_NOTICE };
   }
