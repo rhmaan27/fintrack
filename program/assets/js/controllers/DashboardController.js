@@ -43,6 +43,7 @@ export class DashboardController {
     return [
       this.#buildNotice(data.notice),
       this.#buildSummary(data.summary),
+      this.#buildResilience(data.resilience),
     ];
   }
 
@@ -79,5 +80,19 @@ export class DashboardController {
       this.#buildStatCard('Pengeluaran hari ini', summary.todayExpense, 'expense'),
     );
     return group;
+  }
+
+  #buildResilience(resilience) {
+    const card = createElement('section', 'card');
+    const title = createElement('h2', 'card-title', 'Estimasi ketahanan saldo');
+    if (resilience.status === 'sample') {
+      title.append(' ', createElement('span', 'badge', 'Contoh'));
+    }
+    card.append(
+      title,
+      createElement('p', 'stat-card__value', `Sekitar ${resilience.estimatedDays} hari`),
+      createElement('p', 'form-hint', `Tingkat keandalan: ${resilience.reliability}`),
+    );
+    return card;
   }
 }
