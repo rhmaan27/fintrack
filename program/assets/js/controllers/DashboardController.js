@@ -22,6 +22,22 @@ const formatRupiah = (amount) => rupiahFormat.format(amount);
 
 const formatDate = (isoDate) => dateFormat.format(new Date(`${isoDate}T00:00:00Z`));
 
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+const CHART = Object.freeze({
+  width: 320,
+  height: 180,
+  padding: 8,
+  baseline: 150,
+  maxBar: 130,
+});
+
+const svgElement = (tag, attributes = {}) => {
+  const node = document.createElementNS(SVG_NS, tag);
+  Object.entries(attributes).forEach(([name, value]) => node.setAttribute(name, String(value)));
+  return node;
+};
+
 export class DashboardController {
   #dataService;
 
@@ -46,6 +62,7 @@ export class DashboardController {
       this.#buildResilience(data.resilience),
       this.#buildTransactions(data.recentTransactions),
       this.#buildCategories(data.categorySpending),
+      this.#buildChart(data.cashflow),
     ];
   }
 
@@ -154,6 +171,21 @@ export class DashboardController {
       list.append(row);
     });
     card.append(list);
+    return card;
+  }
+
+  #buildChart(cashflow) {
+    const card = createElement('section', 'card');
+    card.append(createElement('h2', 'card-title', 'Pemasukan vs pengeluaran'));
+
+    const peak = Math.max(0, ...cashflow.flatMap((point) => [point.income, point.expense]));
+    if (peak === 0) {
+      card.append(createElement('p', 'empty-state', 'Belum ada data grafik.'));
+      return card;
+    }
+
+    const svg = svgElement('svg', { viewBox: `0 0 ${CHART.width} ${CHART.height}`, class: 'chart' });
+    card.append(svg);
     return card;
   }
 }
