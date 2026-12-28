@@ -1,0 +1,131 @@
+export const DEMO_NOTICE = 'Data demonstrasi — bukan data keuangan Anda.';
+
+const deepFreeze = (value) => {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.values(value).forEach(deepFreeze);
+    Object.freeze(value);
+  }
+  return value;
+};
+
+const DEMO_TRANSACTIONS = deepFreeze([
+  {
+    id: '00000000-0000-4000-8000-000000000006', displayNo: 6, type: 'expense',
+    title: 'Makan siang dan kopi', totalAmount: 45000, transactionDate: '2026-12-25', notes: null,
+    items: [
+      { id: '00000000-0000-4000-8000-0000000000f6', description: 'Makan siang', amount: 35000, category: 'Makanan' },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000005', displayNo: 5, type: 'expense',
+    title: 'Buku kuliah', totalAmount: 250000, transactionDate: '2026-12-22', notes: null,
+    items: [
+      { id: '00000000-0000-4000-8000-0000000000f5', description: 'Buku kuliah', amount: 250000, category: 'Pendidikan' },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000004', displayNo: 4, type: 'income',
+    title: 'Proyek desain', totalAmount: 500000, transactionDate: '2026-12-15', notes: null,
+    items: [
+      { id: '00000000-0000-4000-8000-0000000000f4', description: 'Proyek desain', amount: 500000, category: 'Bisnis' },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000003', displayNo: 3, type: 'expense',
+    title: 'Makan dan bensin', totalAmount: 300000, transactionDate: '2026-12-10', notes: null,
+    items: [
+      { id: '00000000-0000-4000-8000-0000000000e1', description: 'Bensin', amount: 150000, category: 'Transportasi' },
+      { id: '00000000-0000-4000-8000-0000000000e2', description: 'Makan', amount: 100000, category: 'Makanan' },
+      { id: '00000000-0000-4000-8000-0000000000e3', description: 'Nonton', amount: 50000, category: 'Hiburan' },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000002', displayNo: 2, type: 'expense',
+    title: 'Bayar kos', totalAmount: 800000, transactionDate: '2026-12-03', notes: null,
+    items: [
+      { id: '00000000-0000-4000-8000-0000000000f2', description: 'Bayar kos', amount: 800000, category: 'Tagihan' },
+    ],
+  },
+  {
+    id: '00000000-0000-4000-8000-000000000001', displayNo: 1, type: 'income',
+    title: 'Gaji Desember', totalAmount: 3000000, transactionDate: '2026-12-01', notes: null,
+    items: [
+      { id: '00000000-0000-4000-8000-0000000000f1', description: 'Gaji Desember', amount: 3000000, category: 'Gaji' },
+    ],
+  },
+]);
+
+const DEMO_SUMMARY = deepFreeze({
+  openingBalance: 500000,
+  totalIncome: 3500000,
+  totalExpense: 1395000,
+  currentBalance: 2605000,
+  todayExpense: 45000,
+});
+
+const DEMO_CATEGORY_SPENDING = deepFreeze([
+  { category: 'Tagihan', amount: 800000 },
+  { category: 'Pendidikan', amount: 250000 },
+  { category: 'Transportasi', amount: 150000 },
+  { category: 'Makanan', amount: 135000 },
+  { category: 'Hiburan', amount: 50000 },
+  { category: 'Belum Dikategorikan', amount: 10000 },
+]);
+
+const DEMO_CASHFLOW = deepFreeze([
+  { label: 'Minggu 1', income: 3000000, expense: 800000 },
+  { label: 'Minggu 2', income: 0, expense: 300000 },
+  { label: 'Minggu 3', income: 500000, expense: 0 },
+  { label: 'Minggu 4', income: 0, expense: 295000 },
+]);
+
+const DEMO_RESILIENCE = deepFreeze({
+  status: 'sample',
+  estimatedDays: 60,
+  reliability: 'Sedang',
+});
+
+export class MockDataService {
+  #copy(value) {
+    return structuredClone(value);
+  }
+
+  async getRecentTransactions(limit = 5) {
+    return this.#copy(DEMO_TRANSACTIONS.slice(0, limit));
+  }
+
+  async getSummary() {
+    return this.#copy(DEMO_SUMMARY);
+  }
+
+  async getCategorySpending() {
+    return this.#copy(DEMO_CATEGORY_SPENDING);
+  }
+
+  async getCashflow() {
+    return this.#copy(DEMO_CASHFLOW);
+  }
+
+  async getResilience() {
+    return this.#copy(DEMO_RESILIENCE);
+  }
+
+  async getDashboardData() {
+    const [summary, recentTransactions, categorySpending, cashflow, resilience] = await Promise.all([
+      this.getSummary(),
+      this.getRecentTransactions(),
+      this.getCategorySpending(),
+      this.getCashflow(),
+      this.getResilience(),
+    ]);
+    return {
+      isDemo: true,
+      notice: DEMO_NOTICE,
+      summary,
+      recentTransactions,
+      categorySpending,
+      cashflow,
+      resilience,
+    };
+  }
+}
