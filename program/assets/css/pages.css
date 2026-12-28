@@ -199,3 +199,7 @@
   width: 100%;
   height: auto;
 }
+
+.chart-bar--income {
+  fill: var(--color-income);
+}
