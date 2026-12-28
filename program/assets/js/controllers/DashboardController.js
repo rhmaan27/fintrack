@@ -5,6 +5,23 @@ const createElement = (tag, className, text) => {
   return node;
 };
 
+const rupiahFormat = new Intl.NumberFormat('id-ID', {
+  style: 'currency',
+  currency: 'IDR',
+  maximumFractionDigits: 0,
+});
+
+const dateFormat = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const formatRupiah = (amount) => rupiahFormat.format(amount);
+
+const formatDate = (isoDate) => dateFormat.format(new Date(`${isoDate}T00:00:00Z`));
+
 export class DashboardController {
   #dataService;
 
