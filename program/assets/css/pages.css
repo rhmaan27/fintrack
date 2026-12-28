@@ -212,3 +212,8 @@
   stroke: var(--color-border-strong);
   stroke-width: 1;
 }
+
+.chart-label {
+  font-size: 10px;
+  fill: var(--color-text-muted);
+}
