@@ -59,11 +59,9 @@ export class DashboardController {
     return [
       this.#buildNotice(data.notice),
       this.#buildSummary(data.summary),
-      this.#buildResilience(data.resilience),
-      this.#buildTransactions(data.recentTransactions),
-      this.#buildCategories(data.categorySpending),
-      this.#buildChart(data.cashflow),
       this.#buildQuickAdd(),
+      this.#buildTwoColumns(this.#buildChart(data.cashflow), this.#buildCategories(data.categorySpending)),
+      this.#buildTwoColumns(this.#buildTransactions(data.recentTransactions), this.#buildResilience(data.resilience)),
     ];
   }
 
@@ -270,5 +268,11 @@ export class DashboardController {
       link,
     );
     return card;
+  }
+
+  #buildTwoColumns(first, second) {
+    const grid = createElement('div', 'grid grid--2');
+    grid.append(first, second);
+    return grid;
   }
 }
