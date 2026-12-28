@@ -159,3 +159,8 @@
   font-weight: var(--font-weight-medium);
   overflow-wrap: anywhere;
 }
+
+.tx-row__date {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}
