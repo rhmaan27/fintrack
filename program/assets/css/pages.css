@@ -203,3 +203,7 @@
 .chart-bar--income {
   fill: var(--color-income);
 }
+
+.chart-bar--expense {
+  fill: var(--color-expense);
+}
