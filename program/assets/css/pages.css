@@ -207,3 +207,8 @@
 .chart-bar--expense {
   fill: var(--color-expense);
 }
+
+.chart-axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
