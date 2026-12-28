@@ -185,8 +185,10 @@ export class DashboardController {
     }
 
     const svg = svgElement('svg', { viewBox: `0 0 ${CHART.width} ${CHART.height}`, class: 'chart' });
-    svg.append(this.#buildBars(cashflow, peak));
-    card.append(svg);
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', this.#describeChart(cashflow));
+    svg.append(this.#buildChartAxis(cashflow), this.#buildBars(cashflow, peak));
+    card.append(svg, this.#buildLegend());
     return card;
   }
 
