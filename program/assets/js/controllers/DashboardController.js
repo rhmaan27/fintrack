@@ -275,4 +275,10 @@ export class DashboardController {
     grid.append(first, second);
     return grid;
   }
+
+  #buildError() {
+    const error = createElement('p', 'alert alert--danger', 'Data dashboard tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.');
+    error.setAttribute('role', 'alert');
+    return error;
+  }
 }
