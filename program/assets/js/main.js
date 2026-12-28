@@ -53,15 +53,22 @@ class AppShell {
     return this.#content !== null;
   }
 
-  showRoute(route) {
+  async showRoute(route) {
     this.#markActiveNav(route);
     document.title = `${route.title} — ${this.#config.appName}`;
-    this.#content.replaceChildren(this.#buildPageSkeleton(route));
+
+    const createController = this.#controllers[route.id];
+    const placeholder = createController ? 'Memuat halaman…' : undefined;
+    this.#content.replaceChildren(this.#buildPageSkeleton(route, placeholder));
 
     if (this.#hasRendered) {
       this.#content.focus();
     }
     this.#hasRendered = true;
+
+    if (createController) {
+      this.#content.replaceChildren(await createController().render());
+    }
   }
 
   #markActiveNav(route) {
