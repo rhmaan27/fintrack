@@ -215,4 +215,45 @@ export class DashboardController {
       class: `chart-bar chart-bar--${type}`,
     });
   }
+
+  #buildChartAxis(cashflow) {
+    const group = svgElement('g');
+    group.append(
+      svgElement('line', {
+        x1: CHART.padding,
+        x2: CHART.width - CHART.padding,
+        y1: CHART.baseline,
+        y2: CHART.baseline,
+        class: 'chart-axis',
+      }),
+    );
+
+    const slot = (CHART.width - CHART.padding * 2) / cashflow.length;
+    cashflow.forEach((point, index) => {
+      const label = svgElement('text', {
+        x: CHART.padding + slot * index + slot / 2,
+        y: CHART.baseline + 18,
+        'text-anchor': 'middle',
+        class: 'chart-label',
+      });
+      label.textContent = point.label;
+      group.append(label);
+    });
+    return group;
+  }
+
+  #buildLegend() {
+    const legend = createElement('ul', 'chart-legend');
+    [['income', 'Pemasukan'], ['expense', 'Pengeluaran']].forEach(([type, label]) => {
+      legend.append(createElement('li', `chart-legend__item chart-legend__item--${type}`, label));
+    });
+    return legend;
+  }
+
+  #describeChart(cashflow) {
+    const parts = cashflow.map(
+      (point) => `${point.label}: pemasukan ${formatRupiah(point.income)}, pengeluaran ${formatRupiah(point.expense)}`,
+    );
+    return `Grafik batang pemasukan dan pengeluaran per periode. ${parts.join('. ')}.`;
+  }
 }
