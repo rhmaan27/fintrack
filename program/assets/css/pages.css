@@ -252,3 +252,8 @@
   gap: var(--space-3);
   justify-items: start;
 }
+
+.quick-add .card-title,
+.quick-add .form-hint {
+  margin: 0;
+}
