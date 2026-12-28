@@ -246,3 +246,9 @@
 .chart-legend__item--expense::before {
   background: var(--color-expense);
 }
+
+.quick-add {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
