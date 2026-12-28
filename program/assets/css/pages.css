@@ -257,3 +257,7 @@
 .quick-add .form-hint {
   margin: 0;
 }
+
+.page > .grid--2 {
+  align-items: start;
+}
