@@ -72,7 +72,7 @@ class AppShell {
     });
   }
 
-  #buildPageSkeleton(route) {
+  #buildPageSkeleton(route, text = `Halaman ${route.title} sedang disiapkan.`) {
     const section = document.createElement('section');
     section.className = 'page stack';
     section.dataset.page = route.id;
@@ -87,7 +87,7 @@ class AppShell {
     card.className = 'card';
     const message = document.createElement('p');
     message.className = 'empty-state';
-    message.textContent = `Halaman ${route.title} sedang disiapkan.`;
+    message.textContent = text;
     card.append(message);
 
     section.append(header, card);
