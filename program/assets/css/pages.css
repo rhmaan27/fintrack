@@ -185,3 +185,11 @@
   border-radius: var(--radius-full);
   background: var(--color-surface-muted);
 }
+
+.cat-row__fill {
+  display: block;
+  width: var(--fill, 0%);
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-500);
+}
