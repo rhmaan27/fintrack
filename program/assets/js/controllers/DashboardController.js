@@ -50,8 +50,13 @@ export class DashboardController {
     page.dataset.page = 'dashboard';
     page.append(this.#buildHeader());
 
-    const data = await this.#dataService.getDashboardData();
-    page.append(...this.#buildSections(data));
+    try {
+      const data = await this.#dataService.getDashboardData();
+      page.append(...this.#buildSections(data));
+    } catch (error) {
+      console.error(error);
+      page.append(this.#buildError());
+    }
     return page;
   }
 
