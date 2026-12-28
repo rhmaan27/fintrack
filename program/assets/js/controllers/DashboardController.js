@@ -185,6 +185,7 @@ export class DashboardController {
     }
 
     const svg = svgElement('svg', { viewBox: `0 0 ${CHART.width} ${CHART.height}`, class: 'chart' });
+    svg.append(this.#buildBars(cashflow, peak));
     card.append(svg);
     return card;
   }
