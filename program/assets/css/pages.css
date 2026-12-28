@@ -94,3 +94,170 @@
     padding: var(--space-8);
   }
 }
+
+.dashboard-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.stat-card {
+  padding: var(--space-3);
+}
+ 
+.stat-card .card-title {
+  margin-bottom: var(--space-2);
+}
+
+.stat-card__value {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+@media (min-width: 640px) {
+  .dashboard-summary {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+ 
+  .stat-card {
+    padding: var(--space-4);
+  }
+ 
+  .stat-card__value {
+    font-size: var(--font-size-lg);
+  }
+}
+
+.tx-list,
+.cat-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tx-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.tx-row + .tx-row {
+  border-top: 1px solid var(--color-border);
+}
+
+.tx-row__info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+ 
+.tx-row__title {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+
+.tx-row__date {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}
+
+.cat-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cat-row__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.cat-row__bar {
+  height: 0.5rem;
+  margin-top: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
+
+.cat-row__fill {
+  display: block;
+  width: var(--fill, 0%);
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-500);
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart-bar--income {
+  fill: var(--color-income);
+}
+
+.chart-bar--expense {
+  fill: var(--color-expense);
+}
+
+.chart-axis {
+  stroke: var(--color-border-strong);
+  stroke-width: 1;
+}
+
+.chart-label {
+  font-size: 10px;
+  fill: var(--color-text-muted);
+}
+
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+ 
+.chart-legend__item::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: var(--space-2);
+  border-radius: var(--radius-sm);
+  vertical-align: -1px;
+}
+ 
+.chart-legend__item--income::before {
+  background: var(--color-income);
+}
+ 
+.chart-legend__item--expense::before {
+  background: var(--color-expense);
+}
+
+.quick-add {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.quick-add .card-title,
+.quick-add .form-hint {
+  margin: 0;
+}
+
+.page > .grid--2 {
+  align-items: start;
+}
