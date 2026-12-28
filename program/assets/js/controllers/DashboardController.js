@@ -188,4 +188,30 @@ export class DashboardController {
     card.append(svg);
     return card;
   }
+
+  #buildBars(cashflow, peak) {
+    const group = svgElement('g');
+    const slot = (CHART.width - CHART.padding * 2) / cashflow.length;
+    const barWidth = slot * 0.3;
+    cashflow.forEach((point, index) => {
+      const left = CHART.padding + slot * index + (slot - barWidth * 2 - 2) / 2;
+      group.append(
+        this.#buildBar(left, point.income, peak, barWidth, 'income'),
+        this.#buildBar(left + barWidth + 2, point.expense, peak, barWidth, 'expense'),
+      );
+    });
+    return group;
+  }
+
+  #buildBar(x, amount, peak, width, type) {
+    const height = (amount / peak) * CHART.maxBar;
+    return svgElement('rect', {
+      x,
+      y: CHART.baseline - height,
+      width,
+      height,
+      rx: 2,
+      class: `chart-bar chart-bar--${type}`,
+    });
+  }
 }
