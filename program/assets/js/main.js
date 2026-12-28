@@ -122,7 +122,9 @@ function bootstrap() {
   const router = new HashRouter({
     routes: APP_CONFIG.routes,
     defaultRouteId: APP_CONFIG.defaultRouteId,
-    onNavigate: (route) => shell.showRoute(route),
+    onNavigate: (route) => {
+      shell.showRoute(route).catch((error) => console.error(error));
+    },
   });
   router.start();
 }
