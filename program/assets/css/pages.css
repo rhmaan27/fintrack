@@ -177,3 +177,11 @@
   gap: var(--space-3);
   font-size: var(--font-size-sm);
 }
+
+.cat-row__bar {
+  height: 0.5rem;
+  margin-top: var(--space-1);
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-muted);
+}
