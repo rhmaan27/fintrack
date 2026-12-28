@@ -33,12 +33,27 @@ export class DashboardController {
     const page = createElement('section', 'page stack');
     page.dataset.page = 'dashboard';
     page.append(this.#buildHeader());
+
+    const data = await this.#dataService.getDashboardData();
+    page.append(...this.#buildSections(data));
     return page;
+  }
+
+  #buildSections(data) {
+    return [
+      this.#buildNotice(data.notice),
+    ];
   }
 
   #buildHeader() {
     const header = createElement('div', 'page-header');
     header.append(createElement('h1', null, 'Dashboard'));
     return header;
+  }
+
+  #buildNotice(text) {
+    const notice = createElement('p', 'alert alert--info', text);
+    notice.setAttribute('role', 'note');
+    return notice;
   }
 }
