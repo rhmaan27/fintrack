@@ -48,3 +48,69 @@ export function validateUserProfileInput(input) {
     },
   };
 }
+
+function createProfileError(error) {
+  const err = new Error(`Invalid UserProfile (${error.field}: ${error.code})`);
+  return Object.assign(err, error);
+}
+
+export class UserProfile {
+  #displayName;
+  #openingBalance;
+  #trackingStartDate;
+  #onboardedAt;
+
+  constructor(params) {
+    const check = validateUserProfileInput(params);
+    if (!check.ok) {
+      throw createProfileError(check.error);
+    }
+
+    const value = check.value;
+
+    this.#displayName = value.displayName;
+    this.#openingBalance = value.openingBalance;
+    this.#trackingStartDate = value.trackingStartDate;
+    this.#onboardedAt = value.onboardedAt;
+
+    Object.freeze(this);
+  }
+
+  get displayName() {
+    return this.#displayName;
+  }
+
+  get openingBalance() {
+    return this.#openingBalance;
+  }
+
+  get trackingStartDate() {
+    return this.#trackingStartDate;
+  }
+
+  get onboardedAt() {
+    return this.#onboardedAt;
+  }
+
+  get isOnboarded() {
+    return this.#onboardedAt !== null;
+  }
+
+  toJSON() {
+    return {
+      displayName: this.#displayName,
+      openingBalance: this.#openingBalance,
+      trackingStartDate: this.#trackingStartDate,
+      onboardedAt: this.#onboardedAt,
+    };
+  }
+
+  static fromJSON(raw) {
+    const check = validateUserProfileInput(raw);
+    if (!check.ok) {
+      return check;
+    }
+
+    return { ok: true, value: new UserProfile(check.value) };
+  }
+}
