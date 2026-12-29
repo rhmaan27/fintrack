@@ -389,6 +389,24 @@ export class TransactionGroup {
     return this.#rebuild(this.#items.filter((item, position) => position !== index));
   }
 
+  updateTotalAmount(newTotal) {
+    const amountCheck = validateAmount(newTotal);
+    if (!amountCheck.ok) {
+      return withField(amountCheck.error, 'totalAmount');
+    }
+
+    if (amountCheck.value < this.itemsTotal) {
+      return fail(
+        'items_exceed_total',
+        'totalAmount',
+        'Nominal utama lebih kecil dari total rincian.',
+        { excessAmount: this.itemsTotal - amountCheck.value }
+      );
+    }
+
+    return TransactionGroup.fromJSON({ ...this.toJSON(), totalAmount: amountCheck.value });
+  }
+
   toDraft() {
     return {
       id: this.#id,
