@@ -55,6 +55,20 @@ const DEMO_TRANSACTIONS = deepFreeze([
   },
 ]);
 
+const DEMO_CATEGORIES = deepFreeze({
+  expense: [
+    'Makanan',
+    'Transportasi',
+    'Hiburan',
+    'Kebutuhan Pribadi',
+    'Pendidikan',
+    'Kesehatan',
+    'Tagihan',
+    'Belum Dikategorikan',
+  ],
+  income: ['Gaji', 'Bonus', 'Hadiah', 'Bisnis', 'Investasi', 'Lainnya'],
+});
+
 const DEMO_SUMMARY = deepFreeze({
   openingBalance: 500000,
   totalIncome: 3500000,
