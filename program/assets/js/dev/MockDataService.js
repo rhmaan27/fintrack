@@ -14,7 +14,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
     title: 'Makan siang dan kopi', totalAmount: 45000, transactionDate: '2026-12-25', notes: null,
     unallocatedAmount: 10000,
     items: [
-      { id: '00000000-0000-4000-8000-0000000000f6', description: 'Makan siang', amount: 35000, category: 'Makanan' },
+      { id: '00000000-0000-4000-8000-0000000000f6', displayNo: 8, description: 'Makan siang', amount: 35000, category: 'Makanan' },
     ],
   },
   {
@@ -22,7 +22,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
     title: 'Buku kuliah', totalAmount: 250000, transactionDate: '2026-12-22', notes: null,
     unallocatedAmount: 0,
     items: [
-      { id: '00000000-0000-4000-8000-0000000000f5', description: 'Buku kuliah', amount: 250000, category: 'Pendidikan' },
+      { id: '00000000-0000-4000-8000-0000000000f5', displayNo: 7, description: 'Buku kuliah', amount: 250000, category: 'Pendidikan' },
     ],
   },
   {
@@ -30,7 +30,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
     title: 'Proyek desain', totalAmount: 500000, transactionDate: '2026-12-15', notes: null,
     unallocatedAmount: 0,
     items: [
-      { id: '00000000-0000-4000-8000-0000000000f4', description: 'Proyek desain', amount: 500000, category: 'Bisnis' },
+      { id: '00000000-0000-4000-8000-0000000000f4', displayNo: 6, description: 'Proyek desain', amount: 500000, category: 'Bisnis' },
     ],
   },
   {
@@ -38,9 +38,9 @@ const DEMO_TRANSACTIONS = deepFreeze([
     title: 'Makan dan bensin', totalAmount: 300000, transactionDate: '2026-12-10', notes: null,
     unallocatedAmount: 0,
     items: [
-      { id: '00000000-0000-4000-8000-0000000000e1', description: 'Bensin', amount: 150000, category: 'Transportasi' },
-      { id: '00000000-0000-4000-8000-0000000000e2', description: 'Makan', amount: 100000, category: 'Makanan' },
-      { id: '00000000-0000-4000-8000-0000000000e3', description: 'Nonton', amount: 50000, category: 'Hiburan' },
+      { id: '00000000-0000-4000-8000-0000000000e1', displayNo: 3, description: 'Bensin', amount: 150000, category: 'Transportasi' },
+      { id: '00000000-0000-4000-8000-0000000000e2', displayNo: 4, description: 'Makan', amount: 100000, category: 'Makanan' },
+      { id: '00000000-0000-4000-8000-0000000000e3', displayNo: 5, description: 'Nonton', amount: 50000, category: 'Hiburan' },
     ],
   },
   {
@@ -48,7 +48,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
     title: 'Bayar kos', totalAmount: 800000, transactionDate: '2026-12-03', notes: null,
     unallocatedAmount: 0,
     items: [
-      { id: '00000000-0000-4000-8000-0000000000f2', description: 'Bayar kos', amount: 800000, category: 'Tagihan' },
+      { id: '00000000-0000-4000-8000-0000000000f2', displayNo: 2, description: 'Bayar kos', amount: 800000, category: 'Tagihan' },
     ],
   },
   {
@@ -56,7 +56,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
     title: 'Gaji Desember', totalAmount: 3000000, transactionDate: '2026-12-01', notes: null,
     unallocatedAmount: 0,
     items: [
-      { id: '00000000-0000-4000-8000-0000000000f1', description: 'Gaji Desember', amount: 3000000, category: 'Gaji' },
+      { id: '00000000-0000-4000-8000-0000000000f1', displayNo: 1, description: 'Gaji Desember', amount: 3000000, category: 'Gaji' },
     ],
   },
 ]);
