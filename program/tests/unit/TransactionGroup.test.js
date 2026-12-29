@@ -2,6 +2,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  TransactionGroup,
   formatGroupDisplayId,
   validateTransactionGroupInput,
 } from '../../shared/models/TransactionGroup.js';
@@ -29,12 +30,20 @@ const baseGroup = (overrides = {}) => ({
   ...overrides,
 });
 
+const makeGroup = (overrides = {}) => new TransactionGroup(baseGroup(overrides));
+
 const failWith = (result, code, field) => {
   assert.equal(result.ok, false);
   assert.equal(result.error.code, code);
   if (field !== undefined) {
     assert.equal(result.error.field, field);
   }
+};
+
+const okGroup = (result) => {
+  assert.equal(result.ok, true);
+  assert.equal(result.value instanceof TransactionGroup, true);
+  return result.value;
 };
 
 describe('formatGroupDisplayId', () => {
@@ -243,5 +252,152 @@ describe('validateTransactionGroupInput: item dalam grup', () => {
     const result = validateTransactionGroupInput(baseGroup({ totalAmount: MAX, items: [item(1, MAX)] }));
     assert.equal(result.ok, true);
     assert.equal(result.value.unallocatedAmount, 0);
+  });
+});
+
+describe('TransactionGroup: konstruktor dan getter', () => {
+  test('membaca seluruh properti', () => {
+    const group = makeGroup({
+      displayNo: 14,
+      createdAt: '2026-12-17T00:00:00Z',
+      updatedAt: '2026-12-18T00:00:00Z',
+      items: [item(1, 150_000, 'Transportasi'), item(2, 100_000)],
+    });
+    assert.equal(group.id, GROUP_ID);
+    assert.equal(group.displayNo, 14);
+    assert.equal(group.displayId, 'TRX-014');
+    assert.equal(group.type, 'expense');
+    assert.equal(group.totalAmount, 300_000);
+    assert.equal(group.transactionDate, '2026-12-17');
+    assert.equal(group.title, 'Pengeluaran');
+    assert.equal(group.notes, null);
+    assert.equal(group.createdAt, '2026-12-17T00:00:00Z');
+    assert.equal(group.updatedAt, '2026-12-18T00:00:00Z');
+    assert.equal(group.items.length, 2);
+    assert.equal(group.itemsTotal, 250_000);
+    assert.equal(group.unallocatedAmount, 50_000);
+  });
+
+  test('grup yang belum disimpan tidak punya displayNo dan displayId', () => {
+    const group = makeGroup();
+    assert.equal(group.displayNo, null);
+    assert.equal(group.displayId, null);
+  });
+
+  test('grup boleh tanpa item dan seluruh nominal menjadi sisa', () => {
+    const group = makeGroup();
+    assert.equal(group.items.length, 0);
+    assert.equal(group.itemsTotal, 0);
+    assert.equal(group.unallocatedAmount, 300_000);
+  });
+
+  test('urutan item dipertahankan', () => {
+    const group = makeGroup({ items: [item(3, 10), item(1, 10), item(2, 10)] });
+    assert.deepEqual(group.items.map((entry) => entry.id), [uuid(3), uuid(1), uuid(2)]);
+  });
+
+  test('field privat, beku, dan tidak dapat diubah dari luar', () => {
+    const group = makeGroup({ items: [item(1, 100)] });
+    assert.deepEqual(Object.keys(group), []);
+    assert.equal(Object.isFrozen(group), true);
+    assert.throws(() => {
+      group.totalAmount = 1;
+    }, TypeError);
+    assert.throws(() => {
+      group.type = 'income';
+    }, TypeError);
+    assert.equal(group.totalAmount, 300_000);
+    assert.equal(group.type, 'expense');
+  });
+
+  test('items mengembalikan salinan sehingga koleksi tidak dapat diubah dari luar', () => {
+    const group = makeGroup({ items: [item(1, 100)] });
+    const salinan = group.items;
+    salinan.push(salinan[0]);
+    salinan.length = 0;
+    assert.equal(group.items.length, 1);
+  });
+
+  test('data tidak valid melempar error berisi code dan field', () => {
+    assert.throws(
+      () => makeGroup({ totalAmount: 0 }),
+      (error) => error.code === 'amount_invalid' && error.field === 'totalAmount'
+    );
+    assert.throws(
+      () => makeGroup({ type: 'transfer' }),
+      (error) => error.code === 'type_invalid' && error.field === 'type'
+    );
+    assert.throws(
+      () => makeGroup({ items: [item(1, 400_000)] }),
+      (error) => error.code === 'items_exceed_total' && error.excessAmount === 100_000
+    );
+    assert.throws(
+      () => new TransactionGroup(),
+      (error) => error.code === 'group_invalid'
+    );
+  });
+});
+
+describe('TransactionGroup: toDraft dan toJSON', () => {
+  const group = () =>
+    makeGroup({
+      displayNo: 14,
+      createdAt: '2026-12-17T00:00:00Z',
+      updatedAt: '2026-12-18T00:00:00Z',
+      notes: 'catatan',
+      items: [{ ...item(1, 150_000, 'Transportasi'), displayNo: 41 }],
+    });
+
+  test('toDraft hanya memuat field draft dan tanpa data milik server', () => {
+    const draft = group().toDraft();
+    assert.deepEqual(Object.keys(draft).sort(), [
+      'id', 'items', 'notes', 'title', 'totalAmount', 'transactionDate', 'type',
+    ]);
+    assert.deepEqual(draft.items, [item(1, 150_000, 'Transportasi')]);
+    assert.equal(draft.id, GROUP_ID);
+    assert.equal(draft.notes, 'catatan');
+  });
+
+  test('toJSON memuat read model dengan item bersarang', () => {
+    const json = group().toJSON();
+    assert.equal(json.displayNo, 14);
+    assert.equal(json.createdAt, '2026-12-17T00:00:00Z');
+    assert.equal(json.items[0].displayNo, 41);
+    assert.equal(json.items.length, 1);
+    assert.equal(JSON.stringify(group()), JSON.stringify(json));
+  });
+
+  test('draft yang valid dapat dijadikan grup kembali', () => {
+    const hasil = TransactionGroup.fromJSON(group().toDraft());
+    const baru = okGroup(hasil);
+    assert.equal(baru.displayNo, null);
+    assert.equal(baru.items[0].displayNo, null);
+    assert.deepEqual(baru.toDraft(), group().toDraft());
+  });
+});
+
+describe('TransactionGroup: fromJSON', () => {
+  test('data valid menghasilkan instance TransactionGroup', () => {
+    const result = TransactionGroup.fromJSON(baseGroup({ items: [item(1, 100)] }));
+    assert.equal(okGroup(result).items.length, 1);
+  });
+
+  test('data tidak valid mengembalikan hasil gagal tanpa melempar exception', () => {
+    for (const bad of [null, undefined, 5, 'x', [], {}]) {
+      assert.doesNotThrow(() => TransactionGroup.fromJSON(bad));
+      assert.equal(TransactionGroup.fromJSON(bad).ok, false);
+    }
+    failWith(TransactionGroup.fromJSON({}), 'id_invalid', 'id');
+    failWith(TransactionGroup.fromJSON(baseGroup({ totalAmount: 0 })), 'amount_invalid', 'totalAmount');
+  });
+
+  test('toJSON lalu fromJSON menghasilkan grup yang sama', () => {
+    const asal = makeGroup({
+      displayNo: 14,
+      createdAt: '2026-12-17T00:00:00Z',
+      items: [{ ...item(1, 150_000, 'Transportasi'), displayNo: 41 }, { ...item(2, 100_000), displayNo: 42 }],
+    });
+    const hasil = okGroup(TransactionGroup.fromJSON(asal.toJSON()));
+    assert.deepEqual(hasil.toJSON(), asal.toJSON());
   });
 });
