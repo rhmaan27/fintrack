@@ -50,7 +50,7 @@ export class TransactionsController {
     }
 
     this.#listArea = createElement('div', 'tx-groups-area');
-    page.append(this.#listArea);
+    page.append(this.#buildFilters(), this.#listArea);
 
     await this.#refresh();
     return page;
@@ -158,5 +158,48 @@ export class TransactionsController {
       panel.hidden = isOpen;
     });
     return button;
+  }
+
+  #buildFilters() {
+    const form = createElement('form', 'card tx-filters');
+    form.setAttribute('aria-label', 'Filter transaksi');
+
+    const type = createElement('select');
+    type.name = 'type';
+    [['', 'Semua jenis'], ['income', 'Pemasukan'], ['expense', 'Pengeluaran']].forEach(([value, label]) => {
+      const option = createElement('option', null, label);
+      option.value = value;
+      type.append(option);
+    });
+
+    const from = this.#buildDateInput('from');
+    const to = this.#buildDateInput('to');
+
+    const reset = createElement('button', 'btn btn-secondary', 'Atur ulang');
+    reset.type = 'reset';
+
+    form.append(
+      this.#buildField('Jenis', 'filter-type', type),
+      this.#buildField('Dari tanggal', 'filter-from', from),
+      this.#buildField('Sampai tanggal', 'filter-to', to),
+      reset,
+    );
+    return form;
+  }
+
+  #buildField(labelText, id, control) {
+    const field = createElement('div', 'form-field');
+    const label = createElement('label', null, labelText);
+    label.htmlFor = id;
+    control.id = id;
+    field.append(label, control);
+    return field;
+  }
+
+  #buildDateInput(name) {
+    const input = createElement('input');
+    input.type = 'date';
+    input.name = name;
+    return input;
   }
 }
