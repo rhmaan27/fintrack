@@ -98,6 +98,11 @@ export class MockDataService {
     return this.#copy(DEMO_TRANSACTIONS);
   }
 
+  async getTransactionById(id) {
+    const found = DEMO_TRANSACTIONS.find((transaction) => transaction.id === id);
+    return found ? this.#copy(found) : null;
+  }
+
   async getSummary() {
     return this.#copy(DEMO_SUMMARY);
   }
