@@ -117,6 +117,10 @@ export class MockDataService {
     return found ? this.#copy(found) : null;
   }
 
+  async getCategories() {
+    return this.#copy(DEMO_CATEGORIES);
+  }
+
   async getSummary() {
     return this.#copy(DEMO_SUMMARY);
   }
