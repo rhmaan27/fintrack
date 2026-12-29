@@ -183,3 +183,133 @@ export function validateTransactionGroupInput(input) {
     },
   };
 }
+
+function createGroupError(error) {
+  const err = new Error(`Invalid TransactionGroup (${error.field}: ${error.code})`);
+  return Object.assign(err, error);
+}
+
+export class TransactionGroup {
+  #id;
+  #displayNo;
+  #type;
+  #totalAmount;
+  #transactionDate;
+  #title;
+  #notes;
+  #createdAt;
+  #updatedAt;
+  #items;
+  #unallocatedAmount;
+
+  constructor(params) {
+    const check = validateTransactionGroupInput(params);
+    if (!check.ok) {
+      throw createGroupError(check.error);
+    }
+
+    const value = check.value;
+
+    this.#id = value.id;
+    this.#displayNo = value.displayNo;
+    this.#type = value.type;
+    this.#totalAmount = value.totalAmount;
+    this.#transactionDate = value.transactionDate;
+    this.#title = value.title;
+    this.#notes = value.notes;
+    this.#createdAt = value.createdAt;
+    this.#updatedAt = value.updatedAt;
+    this.#items = Object.freeze([...value.items]);
+    this.#unallocatedAmount = value.unallocatedAmount;
+
+    Object.freeze(this);
+  }
+
+  get id() {
+    return this.#id;
+  }
+
+  get displayNo() {
+    return this.#displayNo;
+  }
+
+  get displayId() {
+    return this.#displayNo === null ? null : formatGroupDisplayId(this.#displayNo);
+  }
+
+  get type() {
+    return this.#type;
+  }
+
+  get totalAmount() {
+    return this.#totalAmount;
+  }
+
+  get transactionDate() {
+    return this.#transactionDate;
+  }
+
+  get title() {
+    return this.#title;
+  }
+
+  get notes() {
+    return this.#notes;
+  }
+
+  get createdAt() {
+    return this.#createdAt;
+  }
+
+  get updatedAt() {
+    return this.#updatedAt;
+  }
+
+  get items() {
+    return [...this.#items];
+  }
+
+  get unallocatedAmount() {
+    return this.#unallocatedAmount;
+  }
+
+  get itemsTotal() {
+    return this.#totalAmount - this.#unallocatedAmount;
+  }
+
+  toDraft() {
+    return {
+      id: this.#id,
+      type: this.#type,
+      totalAmount: this.#totalAmount,
+      transactionDate: this.#transactionDate,
+      title: this.#title,
+      notes: this.#notes,
+      items: this.#items.map((item) => item.toDraft()),
+    };
+  }
+
+  toJSON() {
+    return {
+      id: this.#id,
+      displayNo: this.#displayNo,
+      type: this.#type,
+      totalAmount: this.#totalAmount,
+      transactionDate: this.#transactionDate,
+      title: this.#title,
+      notes: this.#notes,
+      createdAt: this.#createdAt,
+      updatedAt: this.#updatedAt,
+      items: this.#items.map((item) => item.toJSON()),
+    };
+  }
+
+  static fromJSON(raw) {
+    const check = validateTransactionGroupInput(raw);
+    if (!check.ok) {
+      return check;
+    }
+
+    return { ok: true, value: new TransactionGroup(check.value) };
+  }
+}
