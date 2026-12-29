@@ -35,7 +35,9 @@ export class TransactionsController {
   #notice;
   #listArea;
   #filterError;
+  #status;
   #filters = { type: '', from: '', to: '' };
+  #token = 0;
 
   constructor(dataService, { notice } = {}) {
     this.#dataService = dataService;
@@ -51,8 +53,10 @@ export class TransactionsController {
       page.append(this.#buildNotice(this.#notice));
     }
 
+    this.#status = createElement('p', 'form-hint');
+    this.#status.setAttribute('role', 'status');
     this.#listArea = createElement('div', 'tx-groups-area');
-    page.append(this.#buildFilters(), this.#listArea);
+    page.append(this.#buildFilters(), this.#status, this.#listArea);
 
     await this.#refresh();
     return page;
@@ -71,8 +75,26 @@ export class TransactionsController {
   }
 
   async #refresh() {
-    const transactions = await this.#dataService.getTransactions(this.#filters);
-    this.#listArea.replaceChildren(this.#buildList(transactions));
+    const token = ++this.#token;
+    try {
+      const transactions = await this.#dataService.getTransactions(this.#filters);
+      if (token !== this.#token) {
+        return;
+      }
+      this.#listArea.replaceChildren(this.#buildList(transactions));
+      this.#status.textContent = this.#describeCount(transactions.length);
+    } catch (error) {
+      if (token !== this.#token) {
+        return;
+      }
+      console.error(error);
+      this.#listArea.replaceChildren(this.#buildError());
+      this.#status.textContent = '';
+    }
+  }
+
+  #describeCount(count) {
+    return `${count} transaksi ditemukan.`;
   }
 
   #buildList(transactions) {
@@ -87,6 +109,12 @@ export class TransactionsController {
 
   #hasActiveFilters() {
     return Object.values(this.#filters).some(Boolean);
+  }
+
+  #buildError() {
+    const error = createElement('p', 'alert alert--danger', 'Daftar transaksi tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.');
+    error.setAttribute('role', 'alert');
+    return error;
   }
 
   #buildGroup(transaction) {
