@@ -380,6 +380,15 @@ export class TransactionGroup {
     return this.#rebuild(items);
   }
 
+  removeItem(itemId) {
+    const index = this.#items.findIndex((item) => item.id === itemId);
+    if (index === -1) {
+      return fail('not_found', 'itemId', 'Item tidak ditemukan.');
+    }
+
+    return this.#rebuild(this.#items.filter((item, position) => position !== index));
+  }
+
   toDraft() {
     return {
       id: this.#id,
