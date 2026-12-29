@@ -34,6 +34,8 @@ export class TransactionsController {
   #dataService;
   #notice;
   #listArea;
+  #filterError;
+  #filters = { type: '', from: '', to: '' };
 
   constructor(dataService, { notice } = {}) {
     this.#dataService = dataService;
@@ -69,18 +71,22 @@ export class TransactionsController {
   }
 
   async #refresh() {
-    const transactions = await this.#dataService.getTransactions();
+    const transactions = await this.#dataService.getTransactions(this.#filters);
     this.#listArea.replaceChildren(this.#buildList(transactions));
   }
 
   #buildList(transactions) {
     if (transactions.length === 0) {
-      return createElement('p', 'empty-state', 'Belum ada transaksi.');
+      return createElement('p', 'empty-state', this.#hasActiveFilters() ? 'Tidak ada transaksi yang cocok dengan filter.' : 'Belum ada transaksi.');
     }
 
     const list = createElement('ul', 'tx-groups');
     transactions.forEach((transaction) => list.append(this.#buildGroup(transaction)));
     return list;
+  }
+
+  #hasActiveFilters() {
+    return Object.values(this.#filters).some(Boolean);
   }
 
   #buildGroup(transaction) {
@@ -178,12 +184,18 @@ export class TransactionsController {
     const reset = createElement('button', 'btn btn-secondary', 'Atur ulang');
     reset.type = 'reset';
 
+    this.#filterError = createElement('p', 'form-error');
+    this.#filterError.setAttribute('role', 'alert');
+
     form.append(
       this.#buildField('Jenis', 'filter-type', type),
       this.#buildField('Dari tanggal', 'filter-from', from),
       this.#buildField('Sampai tanggal', 'filter-to', to),
       reset,
+      this.#filterError,
     );
+    form.addEventListener('change', () => this.#applyFilters(form));
+    form.addEventListener('reset', () => this.#resetFilters());
     return form;
   }
 
@@ -201,5 +213,25 @@ export class TransactionsController {
     input.type = 'date';
     input.name = name;
     return input;
+  }
+
+  #applyFilters(form) {
+    const data = new FormData(form);
+    const filters = { type: data.get('type'), from: data.get('from'), to: data.get('to') };
+
+    if (filters.from && filters.to && filters.from > filters.to) {
+      this.#filterError.textContent = 'Tanggal awal tidak boleh setelah tanggal akhir.';
+      return;
+    }
+
+    this.#filterError.textContent = '';
+    this.#filters = filters;
+    this.#refresh();
+  }
+
+  #resetFilters() {
+    this.#filterError.textContent = '';
+    this.#filters = { type: '', from: '', to: '' };
+    this.#refresh();
   }
 }
