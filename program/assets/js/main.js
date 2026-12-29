@@ -113,6 +113,7 @@ class AppShell {
 function bootstrap() {
   const shell = new AppShell(APP_CONFIG, {
     dashboard: () => new DashboardController(new MockDataService()),
+    transactions: () => new TransactionsController(new MockDataService(), { notice: DEMO_NOTICE }),
   });
 
   if (!shell.isReady) {
