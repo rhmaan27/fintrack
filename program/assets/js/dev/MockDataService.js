@@ -49,6 +49,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000001', displayNo: 1, type: 'income',
     title: 'Gaji Desember', totalAmount: 3000000, transactionDate: '2026-12-01', notes: null,
+    unallocatedAmount: 0,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f1', description: 'Gaji Desember', amount: 3000000, category: 'Gaji' },
     ],
