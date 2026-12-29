@@ -1,6 +1,7 @@
 import { APP_CONFIG } from './config/appConfig.js';
 import { DashboardController } from './controllers/DashboardController.js';
-import { MockDataService } from './dev/MockDataService.js';
+import { TransactionsController } from './controllers/TransactionsController.js';
+import { DEMO_NOTICE, MockDataService } from './dev/MockDataService.js';
 
 class HashRouter {
   #routes;
