@@ -101,7 +101,62 @@ export class TransactionsController {
       info,
       createElement('span', `amount amount--${transaction.type}`, `${sign}${formatRupiah(transaction.totalAmount)}`),
     );
-    group.append(head);
+
+    const panel = this.#buildDetail(transaction);
+    group.append(head, this.#buildToggle(panel), panel);
     return group;
+  }
+
+  #buildDetail(transaction) {
+    const panel = createElement('div', 'tx-detail');
+    panel.id = `tx-detail-${transaction.id}`;
+    panel.hidden = true;
+
+    const list = createElement('ul', 'tx-items');
+    transaction.items.forEach((item) => list.append(this.#buildItemRow(item)));
+    panel.append(list);
+
+    if (transaction.unallocatedAmount > 0) {
+      panel.append(this.#buildUnallocatedRow(transaction.unallocatedAmount));
+    }
+
+    if (transaction.notes) {
+      panel.append(createElement('p', 'form-hint', `Catatan: ${transaction.notes}`));
+    }
+    return panel;
+  }
+
+  #buildItemRow(item) {
+    const row = createElement('li', 'tx-item');
+    const info = createElement('div', 'tx-row__info');
+    info.append(
+      createElement('span', 'tx-row__title', item.description),
+      createElement('span', 'tx-row__date', `${formatItemNo(item.displayNo)} · ${item.category}`),
+    );
+    row.append(info, createElement('span', 'amount', formatRupiah(item.amount)));
+    return row;
+  }
+
+  #buildUnallocatedRow(amount) {
+    const row = createElement('li', 'tx-item tx-item--unallocated');
+    row.append(
+      createElement('span', 'tx-row__title', 'Belum dirinci'),
+      createElement('span', 'amount', formatRupiah(amount)),
+    );
+    return row;
+  }
+
+  #buildToggle(panel) {
+    const button = createElement('button', 'btn btn-secondary tx-group__toggle', 'Lihat rincian');
+    button.type = 'button';
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', panel.id);
+    button.addEventListener('click', () => {
+      const isOpen = button.getAttribute('aria-expanded') === 'true';
+      button.setAttribute('aria-expanded', String(!isOpen));
+      button.textContent = isOpen ? 'Lihat rincian' : 'Sembunyikan rincian';
+      panel.hidden = isOpen;
+    });
+    return button;
   }
 }
