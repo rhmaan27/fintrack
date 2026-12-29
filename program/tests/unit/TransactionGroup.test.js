@@ -401,3 +401,63 @@ describe('TransactionGroup: fromJSON', () => {
     assert.deepEqual(hasil.toJSON(), asal.toJSON());
   });
 });
+
+describe('TransactionGroup: addItem', () => {
+  test('menambah item dan menghasilkan grup baru, grup asal tidak berubah', () => {
+    const asal = makeGroup();
+    const baru = okGroup(asal.addItem(item(1, 150_000, 'Transportasi')));
+    assert.notEqual(baru, asal);
+    assert.equal(baru.items.length, 1);
+    assert.equal(baru.unallocatedAmount, 150_000);
+    assert.equal(baru.totalAmount, 300_000);
+    assert.equal(asal.items.length, 0);
+    assert.equal(asal.unallocatedAmount, 300_000);
+  });
+
+  test('skenario 1 dan 17: item terakhir boleh tepat menghabiskan sisa', () => {
+    let group = makeGroup();
+    group = okGroup(group.addItem(item(1, 150_000, 'Transportasi')));
+    group = okGroup(group.addItem(item(2, 100_000)));
+    group = okGroup(group.addItem(item(3, 50_000, 'Hiburan')));
+    assert.equal(group.unallocatedAmount, 0);
+    assert.equal(group.items.length, 3);
+  });
+
+  test('skenario 3: melebihi sisa ditolak dengan excessAmount, grup tidak berubah', () => {
+    const group = okGroup(makeGroup().addItem(item(1, 250_000)));
+    const result = group.addItem(item(2, 100_000));
+    failWith(result, 'items_exceed_total', 'items[1].amount');
+    assert.equal(result.error.excessAmount, 50_000);
+    assert.equal(group.items.length, 1);
+  });
+
+  test('skenario 18: kategori tidak sesuai jenis ditolak', () => {
+    failWith(makeGroup().addItem(item(1, 100, 'Gaji')), 'category_invalid', 'items[0].category');
+    failWith(makeGroup({ type: 'income' }).addItem(item(1, 100, 'Makanan')), 'category_invalid');
+  });
+
+  test('UUID item ganda ditolak', () => {
+    const group = okGroup(makeGroup().addItem(item(1, 100)));
+    failWith(group.addItem(item(1, 100)), 'duplicate_item_id', 'items[1].id');
+  });
+
+  test('data item tidak valid ditolak dengan jalur field items[n]', () => {
+    failWith(makeGroup().addItem({ ...item(1, 0) }), 'amount_invalid', 'items[0].amount');
+    failWith(makeGroup().addItem({ ...item(1, 100), description: '  ' }), 'text_empty', 'items[0].description');
+    failWith(makeGroup().addItem({ ...item(1, 100), id: 'abc' }), 'id_invalid', 'items[0].id');
+    failWith(makeGroup().addItem(null), 'item_invalid', 'items[0]');
+  });
+
+  test('field milik server pada item baru diabaikan', () => {
+    const group = okGroup(makeGroup().addItem({ ...item(1, 100), displayNo: 99, createdAt: 'x' }));
+    assert.equal(group.items[0].displayNo, null);
+    assert.equal(group.items[0].createdAt, null);
+  });
+
+  test('item baru ditambahkan di akhir dan deskripsinya dinormalisasi', () => {
+    let group = okGroup(makeGroup().addItem(item(1, 100)));
+    group = okGroup(group.addItem({ ...item(2, 100), description: '  Makan   siang ' }));
+    assert.equal(group.items[1].id, uuid(2));
+    assert.equal(group.items[1].description, 'Makan siang');
+  });
+});
