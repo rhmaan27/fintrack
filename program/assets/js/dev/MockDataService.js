@@ -12,6 +12,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000006', displayNo: 6, type: 'expense',
     title: 'Makan siang dan kopi', totalAmount: 45000, transactionDate: '2026-12-25', notes: null,
+    unallocatedAmount: 10000,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f6', description: 'Makan siang', amount: 35000, category: 'Makanan' },
     ],
@@ -19,6 +20,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000005', displayNo: 5, type: 'expense',
     title: 'Buku kuliah', totalAmount: 250000, transactionDate: '2026-12-22', notes: null,
+    unallocatedAmount: 0,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f5', description: 'Buku kuliah', amount: 250000, category: 'Pendidikan' },
     ],
@@ -26,6 +28,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000004', displayNo: 4, type: 'income',
     title: 'Proyek desain', totalAmount: 500000, transactionDate: '2026-12-15', notes: null,
+    unallocatedAmount: 0,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f4', description: 'Proyek desain', amount: 500000, category: 'Bisnis' },
     ],
@@ -33,6 +36,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000003', displayNo: 3, type: 'expense',
     title: 'Makan dan bensin', totalAmount: 300000, transactionDate: '2026-12-10', notes: null,
+    unallocatedAmount: 0,
     items: [
       { id: '00000000-0000-4000-8000-0000000000e1', description: 'Bensin', amount: 150000, category: 'Transportasi' },
       { id: '00000000-0000-4000-8000-0000000000e2', description: 'Makan', amount: 100000, category: 'Makanan' },
@@ -42,6 +46,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000002', displayNo: 2, type: 'expense',
     title: 'Bayar kos', totalAmount: 800000, transactionDate: '2026-12-03', notes: null,
+    unallocatedAmount: 0,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f2', description: 'Bayar kos', amount: 800000, category: 'Tagihan' },
     ],
@@ -49,11 +54,26 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000001', displayNo: 1, type: 'income',
     title: 'Gaji Desember', totalAmount: 3000000, transactionDate: '2026-12-01', notes: null,
+    unallocatedAmount: 0,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f1', description: 'Gaji Desember', amount: 3000000, category: 'Gaji' },
     ],
   },
 ]);
+
+const DEMO_CATEGORIES = deepFreeze({
+  expense: [
+    'Makanan',
+    'Transportasi',
+    'Hiburan',
+    'Kebutuhan Pribadi',
+    'Pendidikan',
+    'Kesehatan',
+    'Tagihan',
+    'Belum Dikategorikan',
+  ],
+  income: ['Gaji', 'Bonus', 'Hadiah', 'Bisnis', 'Investasi', 'Lainnya'],
+});
 
 const DEMO_SUMMARY = deepFreeze({
   openingBalance: 500000,
@@ -92,6 +112,19 @@ export class MockDataService {
 
   async getRecentTransactions(limit = 5) {
     return this.#copy(DEMO_TRANSACTIONS.slice(0, limit));
+  }
+
+  async getTransactions() {
+    return this.#copy(DEMO_TRANSACTIONS);
+  }
+
+  async getTransactionById(id) {
+    const found = DEMO_TRANSACTIONS.find((transaction) => transaction.id === id);
+    return found ? this.#copy(found) : null;
+  }
+
+  async getCategories() {
+    return this.#copy(DEMO_CATEGORIES);
   }
 
   async getSummary() {
