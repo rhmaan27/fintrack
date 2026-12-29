@@ -580,3 +580,39 @@ describe('TransactionGroup: removeItem', () => {
     assert.equal(baru.unallocatedAmount, 0);
   });
 });
+
+describe('TransactionGroup: updateTotalAmount', () => {
+  const group = () => makeGroup({ items: [item(1, 150_000, 'Transportasi'), item(2, 100_000)] });
+
+  test('menaikkan nominal utama menambah sisa', () => {
+    const baru = okGroup(group().updateTotalAmount(400_000));
+    assert.equal(baru.totalAmount, 400_000);
+    assert.equal(baru.unallocatedAmount, 150_000);
+    assert.equal(baru.items.length, 2);
+  });
+
+  test('menurunkan sampai tepat sama dengan total rincian diterima', () => {
+    const baru = okGroup(group().updateTotalAmount(250_000));
+    assert.equal(baru.unallocatedAmount, 0);
+  });
+
+  test('skenario TX-5: lebih kecil dari total rincian ditolak dengan excessAmount', () => {
+    const result = group().updateTotalAmount(200_000);
+    failWith(result, 'items_exceed_total', 'totalAmount');
+    assert.equal(result.error.excessAmount, 50_000);
+  });
+
+  test('nominal tidak valid ditolak', () => {
+    for (const bad of [0, -1, 1.5, NaN, '300000', null, undefined]) {
+      failWith(group().updateTotalAmount(bad), 'amount_invalid', 'totalAmount');
+    }
+    failWith(group().updateTotalAmount(MAX + 1), 'amount_out_of_range', 'totalAmount');
+    okGroup(group().updateTotalAmount(MAX));
+  });
+
+  test('grup asal tidak berubah', () => {
+    const asal = group();
+    okGroup(asal.updateTotalAmount(400_000));
+    assert.equal(asal.totalAmount, 300_000);
+  });
+});
