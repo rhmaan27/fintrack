@@ -12,6 +12,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000006', displayNo: 6, type: 'expense',
     title: 'Makan siang dan kopi', totalAmount: 45000, transactionDate: '2026-12-25', notes: null,
+    unallocatedAmount: 10000,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f6', description: 'Makan siang', amount: 35000, category: 'Makanan' },
     ],
