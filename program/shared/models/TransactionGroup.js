@@ -331,6 +331,55 @@ export class TransactionGroup {
     return TransactionGroup.fromJSON({ ...this.toJSON(), items });
   }
 
+  updateItem(itemId, patch) {
+    const index = this.#items.findIndex((item) => item.id === itemId);
+    if (index === -1) {
+      return fail('not_found', 'itemId', 'Item tidak ditemukan.');
+    }
+
+    if (!patch || typeof patch !== 'object' || Array.isArray(patch)) {
+      return fail('item_invalid', 'patch', 'Patch pembaruan item harus berupa objek.');
+    }
+
+    const current = this.#items[index];
+    const itemCheck = TransactionItem.fromJSON({
+      id: current.id,
+      displayNo: current.displayNo,
+      description: patch.description !== undefined ? patch.description : current.description,
+      amount: patch.amount !== undefined ? patch.amount : current.amount,
+      category: patch.category !== undefined ? patch.category : current.category,
+      createdAt: current.createdAt,
+      updatedAt: current.updatedAt,
+    });
+    if (!itemCheck.ok) {
+      return failItem(itemCheck.error, index);
+    }
+
+    const updated = itemCheck.value;
+
+    if (!isCategoryForType(this.#type, updated.category)) {
+      return fail(
+        'category_invalid',
+        itemField(index, 'category'),
+        'Kategori tidak sesuai dengan jenis transaksi.'
+      );
+    }
+
+    const available = this.#unallocatedAmount + current.amount;
+    if (updated.amount > available) {
+      return fail(
+        'items_exceed_total',
+        itemField(index, 'amount'),
+        'Nominal item melebihi sisa nominal utama.',
+        { excessAmount: updated.amount - available }
+      );
+    }
+
+    const items = [...this.#items];
+    items[index] = updated;
+    return this.#rebuild(items);
+  }
+
   toDraft() {
     return {
       id: this.#id,
