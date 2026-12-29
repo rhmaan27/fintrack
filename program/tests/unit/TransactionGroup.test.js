@@ -461,3 +461,80 @@ describe('TransactionGroup: addItem', () => {
     assert.equal(group.items[1].description, 'Makan siang');
   });
 });
+
+describe('TransactionGroup: updateItem', () => {
+  const group = () =>
+    makeGroup({
+      items: [
+        { ...item(1, 150_000, 'Transportasi'), displayNo: 41 },
+        item(2, 100_000),
+      ],
+    });
+
+  test('skenario 15: mengubah deskripsi, nominal, dan kategori; id dan displayNo tetap', () => {
+    const baru = okGroup(
+      group().updateItem(uuid(1), { description: 'Bensin motor', amount: 180_000, category: 'Kebutuhan Pribadi' })
+    );
+    const diubah = baru.items[0];
+    assert.equal(diubah.id, uuid(1));
+    assert.equal(diubah.displayNo, 41);
+    assert.equal(diubah.description, 'Bensin motor');
+    assert.equal(diubah.amount, 180_000);
+    assert.equal(diubah.category, 'Kebutuhan Pribadi');
+    assert.equal(baru.totalAmount, 300_000);
+    assert.equal(baru.unallocatedAmount, 20_000);
+  });
+
+  test('grup asal tidak berubah', () => {
+    const asal = group();
+    okGroup(asal.updateItem(uuid(1), { amount: 200_000 }));
+    assert.equal(asal.items[0].amount, 150_000);
+    assert.equal(asal.unallocatedAmount, 50_000);
+  });
+
+  test('skenario 16: nominal baru melebihi sisa ditolak', () => {
+    const result = group().updateItem(uuid(1), { amount: 250_000 });
+    failWith(result, 'items_exceed_total', 'items[0].amount');
+    assert.equal(result.error.excessAmount, 50_000);
+  });
+
+  test('nominal baru boleh tepat menghabiskan sisa dan boleh diturunkan', () => {
+    const penuh = okGroup(group().updateItem(uuid(1), { amount: 200_000 }));
+    assert.equal(penuh.unallocatedAmount, 0);
+    const turun = okGroup(group().updateItem(uuid(1), { amount: 10 }));
+    assert.equal(turun.unallocatedAmount, 199_990);
+  });
+
+  test('kategori yang tidak sesuai jenis ditolak', () => {
+    failWith(group().updateItem(uuid(1), { category: 'Gaji' }), 'category_invalid', 'items[0].category');
+  });
+
+  test('item yang tidak ada ditolak dengan not_found', () => {
+    failWith(group().updateItem(uuid(9), { amount: 1 }), 'not_found', 'itemId');
+  });
+
+  test('nilai tidak valid ditolak dan null bukan berarti tidak diubah', () => {
+    failWith(group().updateItem(uuid(1), { amount: -5 }), 'amount_invalid', 'items[0].amount');
+    failWith(group().updateItem(uuid(1), { amount: null }), 'amount_invalid', 'items[0].amount');
+    failWith(group().updateItem(uuid(1), { description: '   ' }), 'text_empty', 'items[0].description');
+  });
+
+  test('patch yang bukan objek ditolak dengan item_invalid', () => {
+    for (const bad of [null, undefined, 5, 'x', []]) {
+      failWith(group().updateItem(uuid(1), bad), 'item_invalid', 'patch');
+    }
+  });
+
+  test('id dan displayNo pada patch diabaikan', () => {
+    const baru = okGroup(group().updateItem(uuid(1), { id: uuid(9), displayNo: 99, amount: 160_000 }));
+    assert.equal(baru.items[0].id, uuid(1));
+    assert.equal(baru.items[0].displayNo, 41);
+  });
+
+  test('patch kosong menghasilkan grup yang sama nilainya', () => {
+    const asal = group();
+    const baru = okGroup(asal.updateItem(uuid(1), {}));
+    assert.notEqual(baru, asal);
+    assert.deepEqual(baru.toJSON(), asal.toJSON());
+  });
+});
