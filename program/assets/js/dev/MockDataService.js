@@ -94,6 +94,10 @@ export class MockDataService {
     return this.#copy(DEMO_TRANSACTIONS.slice(0, limit));
   }
 
+  async getTransactions() {
+    return this.#copy(DEMO_TRANSACTIONS);
+  }
+
   async getSummary() {
     return this.#copy(DEMO_SUMMARY);
   }
