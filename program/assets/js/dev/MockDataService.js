@@ -114,8 +114,14 @@ export class MockDataService {
     return this.#copy(DEMO_TRANSACTIONS.slice(0, limit));
   }
 
-  async getTransactions() {
-    return this.#copy(DEMO_TRANSACTIONS);
+  async getTransactions({ type, from, to } = {}) {
+    const matches = DEMO_TRANSACTIONS.filter(
+      (transaction) =>
+        (!type || transaction.type === type) &&
+        (!from || transaction.transactionDate >= from) &&
+        (!to || transaction.transactionDate <= to),
+    );
+    return this.#copy(matches);
   }
 
   async getTransactionById(id) {
