@@ -342,3 +342,14 @@
 .tx-groups-area {
   margin-top: var(--space-3);
 }
+
+@media (min-width: 640px) {
+  .tx-filters {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+ 
+  .tx-filters .form-error {
+    grid-column: 1 / -1;
+  }
+}
