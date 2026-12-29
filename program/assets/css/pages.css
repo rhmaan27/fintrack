@@ -304,3 +304,20 @@
   padding-top: var(--space-2);
   border-top: 1px solid var(--color-border);
 }
+
+.tx-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+ 
+.tx-item + .tx-item {
+  border-top: 1px solid var(--color-border);
+}
+ 
+.tx-item--unallocated {
+  color: var(--color-text-muted);
+  font-style: italic;
+}
