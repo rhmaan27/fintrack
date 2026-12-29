@@ -42,6 +42,7 @@ const DEMO_TRANSACTIONS = deepFreeze([
   {
     id: '00000000-0000-4000-8000-000000000002', displayNo: 2, type: 'expense',
     title: 'Bayar kos', totalAmount: 800000, transactionDate: '2026-12-03', notes: null,
+    unallocatedAmount: 0,
     items: [
       { id: '00000000-0000-4000-8000-0000000000f2', description: 'Bayar kos', amount: 800000, category: 'Tagihan' },
     ],
