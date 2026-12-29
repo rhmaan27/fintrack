@@ -1,7 +1,7 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { validateUserProfileInput } from '../../shared/models/UserProfile.js';
+import { UserProfile, validateUserProfileInput } from '../../shared/models/UserProfile.js';
 
 const MAX = Number.MAX_SAFE_INTEGER;
 
@@ -130,5 +130,99 @@ describe('validateUserProfileInput: onboardedAt dan payload', () => {
       'text_too_long',
       'displayName'
     );
+  });
+});
+
+describe('UserProfile: konstruktor dan getter', () => {
+  test('membaca seluruh properti', () => {
+    const profile = new UserProfile(
+      baseProfile({ displayName: 'Agri', onboardedAt: '2026-12-10T01:00:00Z' })
+    );
+    assert.equal(profile.displayName, 'Agri');
+    assert.equal(profile.openingBalance, 1_000_000);
+    assert.equal(profile.trackingStartDate, '2026-12-10');
+    assert.equal(profile.onboardedAt, '2026-12-10T01:00:00Z');
+    assert.equal(profile.isOnboarded, true);
+  });
+
+  test('profil baru dari pendaftaran belum onboarding dan tanpa nama tampilan', () => {
+    const profile = new UserProfile({ openingBalance: 0, trackingStartDate: '2026-12-17' });
+    assert.equal(profile.displayName, null);
+    assert.equal(profile.openingBalance, 0);
+    assert.equal(profile.onboardedAt, null);
+    assert.equal(profile.isOnboarded, false);
+  });
+
+  test('nama tampilan dinormalisasi', () => {
+    assert.equal(new UserProfile(baseProfile({ displayName: '  Agri   H ' })).displayName, 'Agri H');
+  });
+
+  test('field privat, beku, dan tidak dapat diubah dari luar', () => {
+    const profile = new UserProfile(baseProfile());
+    assert.deepEqual(Object.keys(profile), []);
+    assert.equal(Object.isFrozen(profile), true);
+    assert.throws(() => {
+      profile.openingBalance = 5;
+    }, TypeError);
+    assert.throws(() => {
+      profile.trackingStartDate = '2026-01-01';
+    }, TypeError);
+    assert.equal(profile.openingBalance, 1_000_000);
+    assert.equal(profile.trackingStartDate, '2026-12-10');
+  });
+
+  test('data tidak valid melempar error berisi code dan field', () => {
+    assert.throws(
+      () => new UserProfile(baseProfile({ openingBalance: -1 })),
+      (error) => error.code === 'amount_invalid' && error.field === 'openingBalance'
+    );
+    assert.throws(
+      () => new UserProfile(baseProfile({ trackingStartDate: '2026-02-30' })),
+      (error) => error.code === 'date_invalid' && error.field === 'trackingStartDate'
+    );
+    assert.throws(
+      () => new UserProfile(),
+      (error) => error.code === 'profile_invalid'
+    );
+  });
+});
+
+describe('UserProfile: toJSON dan fromJSON', () => {
+  test('toJSON memuat empat nilai profil dan dipakai JSON.stringify', () => {
+    const profile = new UserProfile(
+      baseProfile({ displayName: 'Agri', onboardedAt: '2026-12-10T01:00:00Z' })
+    );
+    assert.deepEqual(profile.toJSON(), {
+      displayName: 'Agri',
+      openingBalance: 1_000_000,
+      trackingStartDate: '2026-12-10',
+      onboardedAt: '2026-12-10T01:00:00Z',
+    });
+    assert.equal(JSON.stringify(profile), JSON.stringify(profile.toJSON()));
+  });
+
+  test('data valid menghasilkan instance UserProfile', () => {
+    const result = UserProfile.fromJSON(baseProfile({ displayName: 'Agri' }));
+    assert.equal(result.ok, true);
+    assert.equal(result.value instanceof UserProfile, true);
+    assert.equal(result.value.displayName, 'Agri');
+  });
+
+  test('data tidak valid mengembalikan hasil gagal tanpa melempar exception', () => {
+    for (const bad of [null, undefined, 5, 'x', [], {}]) {
+      assert.doesNotThrow(() => UserProfile.fromJSON(bad));
+      assert.equal(UserProfile.fromJSON(bad).ok, false);
+    }
+    failWith(UserProfile.fromJSON(baseProfile({ openingBalance: -1 })), 'amount_invalid', 'openingBalance');
+    failWith(UserProfile.fromJSON({}), 'amount_invalid', 'openingBalance');
+  });
+
+  test('toJSON lalu fromJSON menghasilkan profil yang sama', () => {
+    const asal = new UserProfile(
+      baseProfile({ displayName: 'Agri', onboardedAt: '2026-12-10T01:00:00Z' })
+    );
+    const hasil = UserProfile.fromJSON(asal.toJSON());
+    assert.equal(hasil.ok, true);
+    assert.deepEqual(hasil.value.toJSON(), asal.toJSON());
   });
 });
