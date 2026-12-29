@@ -538,3 +538,45 @@ describe('TransactionGroup: updateItem', () => {
     assert.deepEqual(baru.toJSON(), asal.toJSON());
   });
 });
+
+describe('TransactionGroup: removeItem', () => {
+  const group = () =>
+    makeGroup({
+      items: [item(1, 150_000, 'Transportasi'), item(2, 100_000), item(3, 50_000, 'Hiburan')],
+    });
+
+  test('skenario 4: nominal utama tetap dan sisa bertambah', () => {
+    const baru = okGroup(group().removeItem(uuid(1)));
+    assert.equal(baru.totalAmount, 300_000);
+    assert.equal(baru.itemsTotal, 150_000);
+    assert.equal(baru.unallocatedAmount, 150_000);
+    assert.deepEqual(baru.items.map((entry) => entry.id), [uuid(2), uuid(3)]);
+  });
+
+  test('skenario 5: menghapus semua item tidak menghapus grup', () => {
+    let baru = okGroup(group().removeItem(uuid(1)));
+    baru = okGroup(baru.removeItem(uuid(2)));
+    baru = okGroup(baru.removeItem(uuid(3)));
+    assert.equal(baru.items.length, 0);
+    assert.equal(baru.totalAmount, 300_000);
+    assert.equal(baru.unallocatedAmount, 300_000);
+  });
+
+  test('item yang tidak ada atau sudah dibuang ditolak dengan not_found', () => {
+    failWith(group().removeItem(uuid(9)), 'not_found', 'itemId');
+    const baru = okGroup(group().removeItem(uuid(1)));
+    failWith(baru.removeItem(uuid(1)), 'not_found');
+  });
+
+  test('grup asal tidak berubah', () => {
+    const asal = group();
+    okGroup(asal.removeItem(uuid(1)));
+    assert.equal(asal.items.length, 3);
+  });
+
+  test('skenario 17: sisa hasil penghapusan dapat diisi item baru sampai pas', () => {
+    let baru = okGroup(group().removeItem(uuid(1)));
+    baru = okGroup(baru.addItem(item(4, 150_000, 'Transportasi')));
+    assert.equal(baru.unallocatedAmount, 0);
+  });
+});
