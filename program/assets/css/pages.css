@@ -321,3 +321,24 @@
   color: var(--color-text-muted);
   font-style: italic;
 }
+
+.tx-filters {
+  display: grid;
+  gap: var(--space-3);
+}
+ 
+.tx-filters .form-field {
+  margin: 0;
+}
+ 
+.tx-filters .form-error {
+  margin: 0;
+}
+ 
+.tx-filters .form-error:empty {
+  display: none;
+}
+ 
+.tx-groups-area {
+  margin-top: var(--space-3);
+}
