@@ -277,6 +277,60 @@ export class TransactionGroup {
     return this.#totalAmount - this.#unallocatedAmount;
   }
 
+    addItem(rawItem) {
+    const index = this.#items.length;
+    const draftItem =
+      rawItem && typeof rawItem === 'object'
+        ? {
+            id: rawItem.id,
+            description: rawItem.description,
+            amount: rawItem.amount,
+            category: rawItem.category,
+          }
+        : rawItem;
+
+    const itemCheck = TransactionItem.fromJSON(draftItem);
+    if (!itemCheck.ok) {
+      return failItem(itemCheck.error, index);
+    }
+
+    const item = itemCheck.value;
+
+    if (!isCategoryForType(this.#type, item.category)) {
+      return fail(
+        'category_invalid',
+        itemField(index, 'category'),
+        'Kategori tidak sesuai dengan jenis transaksi.'
+      );
+    }
+
+    const alreadyUsed = this.#items.some(
+      (existing) => existing.id.toLowerCase() === item.id.toLowerCase()
+    );
+    if (alreadyUsed) {
+      return fail(
+        'duplicate_item_id',
+        itemField(index, 'id'),
+        'ID item sudah dipakai item lain dalam grup.'
+      );
+    }
+
+    if (item.amount > this.#unallocatedAmount) {
+      return fail(
+        'items_exceed_total',
+        itemField(index, 'amount'),
+        'Nominal item melebihi sisa nominal utama.',
+        { excessAmount: item.amount - this.#unallocatedAmount }
+      );
+    }
+
+    return this.#rebuild([...this.#items, item]);
+  }
+
+  #rebuild(items) {
+    return TransactionGroup.fromJSON({ ...this.toJSON(), items });
+  }
+
   toDraft() {
     return {
       id: this.#id,
