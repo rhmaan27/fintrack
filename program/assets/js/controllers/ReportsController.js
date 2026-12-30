@@ -97,7 +97,17 @@ export class ReportsController {
 
   #buildReport(report) {
     const wrapper = createElement('div', 'stack');
-    wrapper.append(createElement('h2', 'report-title', report.label), this.#buildSummary(report));
+    const recap = createElement('div', 'grid grid--2');
+    recap.append(
+      this.#buildCategoryCard('Pengeluaran per kategori', report.expenseByCategory, 'expense', 'Belum ada pengeluaran pada periode ini.'),
+      this.#buildCategoryCard('Pemasukan per kategori', report.incomeByCategory, 'income', 'Belum ada pemasukan pada periode ini.'),
+    );
+    wrapper.append(
+      createElement('h2', 'report-title', report.label),
+      this.#buildSummary(report),
+      this.#buildComparison(report),
+      recap,
+    );
     return wrapper;
   }
 
@@ -118,6 +128,49 @@ export class ReportsController {
       createElement('h3', 'card-title', label),
       createElement('p', `amount stat-card__value amount--${type}`, value),
     );
+    return card;
+  }
+
+  #buildBarRow(label, amount, peak, type) {
+    const row = createElement('li', 'cat-row');
+    const head = createElement('div', 'cat-row__head');
+    head.append(createElement('span', null, label), createElement('span', 'amount', formatRupiah(amount)));
+
+    const bar = createElement('div', 'cat-row__bar');
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = createElement('span', `cat-row__fill cat-row__fill--${type}`);
+    fill.style.setProperty('--fill', `${peak > 0 ? Math.round((amount / peak) * 100) : 0}%`);
+    bar.append(fill);
+
+    row.append(head, bar);
+    return row;
+  }
+
+  #buildComparison(report) {
+    const card = createElement('section', 'card');
+    card.append(createElement('h3', 'card-title', 'Perbandingan pemasukan dan pengeluaran'));
+    const peak = Math.max(report.totalIncome, report.totalExpense);
+    const list = createElement('ul', 'cat-list');
+    list.append(
+      this.#buildBarRow('Pemasukan', report.totalIncome, peak, 'income'),
+      this.#buildBarRow('Pengeluaran', report.totalExpense, peak, 'expense'),
+    );
+    card.append(list);
+    return card;
+  }
+
+  #buildCategoryCard(title, items, type, emptyText) {
+    const card = createElement('section', 'card');
+    card.append(createElement('h3', 'card-title', title));
+    if (items.length === 0) {
+      card.append(createElement('p', 'empty-state', emptyText));
+      return card;
+    }
+
+    const peak = Math.max(...items.map((item) => item.amount));
+    const list = createElement('ul', 'cat-list');
+    items.forEach((item) => list.append(this.#buildBarRow(item.category, item.amount, peak, type)));
+    card.append(list);
     return card;
   }
 }
