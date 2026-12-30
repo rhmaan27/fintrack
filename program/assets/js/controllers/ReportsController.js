@@ -32,6 +32,7 @@ export class ReportsController {
   #notice;
   #content;
   #period = 'monthly';
+  #token = 0;
 
   constructor(dataService, { notice } = {}) {
     this.#dataService = dataService;
@@ -52,7 +53,7 @@ export class ReportsController {
     page.append(this.#buildTabs(), this.#content);
 
     await this.#refresh();
-    page.append(this.#buildAnalysis(await this.#dataService.getAnalysis()));
+    page.append(await this.#loadAnalysis());
     return page;
   }
 
@@ -92,12 +93,29 @@ export class ReportsController {
   }
 
   async #refresh() {
-    const report = await this.#dataService.getReport(this.#period);
-    this.#content.replaceChildren(this.#buildReport(report));
+    const token = ++this.#token;
+    try {
+      const report = await this.#dataService.getReport(this.#period);
+      if (token !== this.#token) {
+        return;
+      }
+      this.#content.replaceChildren(this.#buildReport(report));
+    } catch (error) {
+      if (token !== this.#token) {
+        return;
+      }
+      console.error(error);
+      this.#content.replaceChildren(this.#buildError('Laporan tidak dapat dimuat. Pilih periode lagi atau muat ulang halaman.'));
+    }
   }
 
   #buildReport(report) {
     const wrapper = createElement('div', 'stack');
+    if (!report) {
+      wrapper.append(createElement('p', 'empty-state', 'Belum ada data laporan untuk periode ini.'));
+      return wrapper;
+    }
+
     const recap = createElement('div', 'grid grid--2');
     recap.append(
       this.#buildCategoryCard('Pengeluaran per kategori', report.expenseByCategory, 'expense', 'Belum ada pengeluaran pada periode ini.'),
@@ -214,5 +232,20 @@ export class ReportsController {
       pattern,
     );
     return card;
+  }
+
+  async #loadAnalysis() {
+    try {
+      return this.#buildAnalysis(await this.#dataService.getAnalysis());
+    } catch (error) {
+      console.error(error);
+      return this.#buildError('Analisis pengeluaran tidak dapat dimuat.');
+    }
+  }
+
+  #buildError(text) {
+    const error = createElement('p', 'alert alert--danger', text);
+    error.setAttribute('role', 'alert');
+    return error;
   }
 }
