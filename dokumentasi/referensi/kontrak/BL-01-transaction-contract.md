@@ -6,7 +6,7 @@
 | Penyusun | Agriana Hermana — Anggota 2, OOP & Business Logic Developer |
 | Acuan utama | PRD Fintrack v1.6 — §5, §5.1, §7.2–7.5, §8, §10, §11.2–11.3, §16.9, §21 |
 | Status | **v1.0 — disepakati tim** |
-| Versi dokumen | 1.0 (2026-12-26); sebelumnya 0.1 (2026-12-14) |
+| Versi dokumen 1.1 (30-12-2026); sebelumnya 1.0 (2026-12-26).
 | Wajib ditinjau | Anggota 1 (Frontend), Anggota 3 (Database), Integration Lead |
 
 ## 0. Cara membaca dokumen ini
@@ -16,6 +16,7 @@ Setiap aturan diberi label sumber:
 - **[PRD §x]** — sudah ditetapkan PRD. Tidak perlu persetujuan ulang. Mengubahnya berarti merevisi PRD.
 - **[TURUNAN]** — konsekuensi logis dari PRD, tidak membuat keputusan baru. Reviewer cukup memeriksa kebenarannya.
 - **[DISEPAKATI KEP-nn]** — keputusan untuk hal yang belum diatur PRD; semula usulan Anggota 2 dan telah disetujui tim pada versi 1.0 (daftar lengkap di §11).
+| 1.1 | (30-12-2026) | Menambah kode `group_invalid` dan `profile_invalid` untuk payload grup dan profil yang tidak valid. |
 
 Aturan **[PRD]**, **[TURUNAN]**, dan **[DISEPAKATI]** mengikat. Mengubah aturan **[DISEPAKATI]** memerlukan persetujuan ulang pemilik terkait.
 
@@ -326,6 +327,8 @@ Kode di bawah dibagi dua. Tanda **PRD** berarti sudah tercantum di PRD §21 buti
 | `item_invalid` | Payload item bukan objek | DISEPAKATI |
 | `display_no_invalid` | `displayNo` bukan safe integer positif | DISEPAKATI |
 | `timestamp_invalid` | `createdAt` atau `updatedAt` kosong atau bukan string | DISEPAKATI |
+| `group_invalid` | Payload grup bukan objek, atau `items` bukan array | DISEPAKATI |
+| `profile_invalid` | Payload profil bukan objek | DISEPAKATI |
 
 Bentuk entri: `{ code: string, field: string, ... }`, dengan `field` berupa jalur seperti `"items[2].amount"`. Validator hanya menghasilkan **kode dan parameter**; teks pesan berbahasa Indonesia dipetakan oleh frontend. [DISEPAKATI KEP-04] Entri boleh memuat `reason` (petunjuk teks singkat, opsional) selain parameter seperti `maxLength` dan `actualLength`; frontend boleh mengabaikan `reason` dan tetap memetakan pesan dari `code`.
 
