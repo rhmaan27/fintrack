@@ -52,6 +52,7 @@ export class ReportsController {
     page.append(this.#buildTabs(), this.#content);
 
     await this.#refresh();
+    page.append(this.#buildAnalysis(await this.#dataService.getAnalysis()));
     return page;
   }
 
@@ -171,6 +172,47 @@ export class ReportsController {
     const list = createElement('ul', 'cat-list');
     items.forEach((item) => list.append(this.#buildBarRow(item.category, item.amount, peak, type)));
     card.append(list);
+    return card;
+  }
+
+  #buildAnalysis(analysis) {
+    const card = createElement('section', 'card analysis');
+    const title = createElement('h2', 'card-title', 'Analisis pengeluaran');
+    if (analysis.status === 'sample') {
+      title.append(' ', createElement('span', 'badge', 'Contoh'));
+    }
+
+    const metrics = [
+      ['Hari pengamatan', `${analysis.observedDays} hari`],
+      ['Rata-rata 7 hari', formatRupiah(analysis.avg7)],
+      ['Rata-rata 30 hari', formatRupiah(analysis.avg30)],
+      ['Baseline harian', formatRupiah(analysis.baseline)],
+      ['Estimasi saldo habis', `Sekitar ${analysis.estimatedDays} hari`],
+      ['Tingkat keandalan', analysis.reliability],
+    ];
+    const list = createElement('dl', 'analysis__metrics');
+    metrics.forEach(([term, value]) => {
+      const row = createElement('div', 'analysis__metric');
+      row.append(createElement('dt', null, term), createElement('dd', null, value));
+      list.append(row);
+    });
+
+    const notes = createElement('ul', 'analysis__notes');
+    analysis.reliabilityNotes.forEach((note) => notes.append(createElement('li', null, note)));
+
+    const pattern = createElement('ul', 'analysis__pattern');
+    analysis.dayPattern.forEach((entry) => {
+      pattern.append(createElement('li', null, `${entry.day}: ×${factorFormat.format(entry.factor)}`));
+    });
+
+    card.append(
+      title,
+      list,
+      createElement('h3', 'card-title', 'Catatan keandalan'),
+      notes,
+      createElement('h3', 'card-title', 'Pola hari'),
+      pattern,
+    );
     return card;
   }
 }
