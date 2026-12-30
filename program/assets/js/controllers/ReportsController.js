@@ -97,7 +97,27 @@ export class ReportsController {
 
   #buildReport(report) {
     const wrapper = createElement('div', 'stack');
-    wrapper.append(createElement('h2', 'report-title', report.label));
+    wrapper.append(createElement('h2', 'report-title', report.label), this.#buildSummary(report));
     return wrapper;
+  }
+
+  #buildSummary(report) {
+    const group = createElement('div', 'report-summary');
+    const netType = report.netCashflow >= 0 ? 'income' : 'expense';
+    group.append(
+      this.#buildStat('Total pemasukan', formatRupiah(report.totalIncome), 'income'),
+      this.#buildStat('Total pengeluaran', formatRupiah(report.totalExpense), 'expense'),
+      this.#buildStat('Arus kas bersih', formatSigned(report.netCashflow), netType),
+    );
+    return group;
+  }
+
+  #buildStat(label, value, type) {
+    const card = createElement('div', 'card stat-card');
+    card.append(
+      createElement('h3', 'card-title', label),
+      createElement('p', `amount stat-card__value amount--${type}`, value),
+    );
+    return card;
   }
 }
