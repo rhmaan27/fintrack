@@ -9,5 +9,6 @@ export const APP_CONFIG = Object.freeze({
     route('transactions', 'Transactions'),
     route('reports', 'Reports'),
     route('settings', 'Settings'),
+    route('onboarding', 'Onboarding'),
   ]),
 });
