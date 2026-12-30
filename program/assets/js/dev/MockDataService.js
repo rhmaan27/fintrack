@@ -75,6 +75,14 @@ const DEMO_CATEGORIES = deepFreeze({
   income: ['Gaji', 'Bonus', 'Hadiah', 'Bisnis', 'Investasi', 'Lainnya'],
 });
 
+const DEMO_PROFILE = deepFreeze({
+  displayName: 'Pengguna Demo',
+  openingBalance: 500000,
+  trackingStartDate: '2026-12-01',
+  oldestActiveTransactionDate: '2026-12-01',
+  today: '2026-12-25',
+});
+
 const DEMO_SUMMARY = deepFreeze({
   openingBalance: 500000,
   totalIncome: 3500000,
@@ -131,6 +139,10 @@ export class MockDataService {
 
   async getCategories() {
     return this.#copy(DEMO_CATEGORIES);
+  }
+
+  async getProfile() {
+    return this.#copy(DEMO_PROFILE);
   }
 
   async getSummary() {
