@@ -383,3 +383,11 @@
     gap: var(--space-4);
   }
 }
+
+.cat-row__fill--income {
+  background: var(--color-income);
+}
+ 
+.cat-row__fill--expense {
+  background: var(--color-expense);
+}
