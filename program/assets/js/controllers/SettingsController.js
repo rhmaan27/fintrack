@@ -49,8 +49,13 @@ export class SettingsController {
       page.append(this.#buildNotice(this.#notice));
     }
 
-    this.#profile = await this.#dataService.getProfile();
-    page.append(this.#buildForm());
+    try {
+      this.#profile = await this.#dataService.getProfile();
+      page.append(this.#buildForm());
+    } catch (error) {
+      console.error(error);
+      page.append(this.#buildError(MESSAGES.loadFailed));
+    }
     return page;
   }
 
@@ -64,6 +69,12 @@ export class SettingsController {
     const notice = createElement('p', 'alert alert--info', text);
     notice.setAttribute('role', 'note');
     return notice;
+  }
+
+  #buildError(text) {
+    const error = createElement('p', 'alert alert--danger', text);
+    error.setAttribute('role', 'alert');
+    return error;
   }
 
   #buildForm() {
