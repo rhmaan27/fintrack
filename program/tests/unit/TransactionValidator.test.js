@@ -75,3 +75,35 @@ describe('findForbiddenFields: field terlarang pada grup', () => {
     assert.deepEqual(errors.map((entry) => entry.field), ['userId', 'displayNo', 'requestId']);
   });
 });
+
+describe('findForbiddenFields: field terlarang pada item', () => {
+  test('galat membawa jalur items[n].nama', () => {
+    const draft = baseDraft({ items: [item(1, 100), { ...item(2, 200), displayNo: 5 }] });
+    assert.deepEqual(findForbiddenFields(draft), [
+      { code: 'forbidden_field', field: 'items[1].displayNo' },
+    ]);
+  });
+
+  test('field terlarang pada grup dan beberapa item dilaporkan berurutan', () => {
+    const draft = baseDraft({
+      requestId: 'r',
+      items: [{ ...item(1, 100), createdAt: 'x' }, item(2, 200), { ...item(3, 300), deletedAt: 'y', displayId: 'id_001' }],
+    });
+    assert.deepEqual(findForbiddenFields(draft).map((entry) => entry.field), [
+      'requestId',
+      'items[0].createdAt',
+      'items[2].displayId',
+      'items[2].deletedAt',
+    ]);
+  });
+
+  test('item yang bukan objek dilewati tanpa error', () => {
+    const draft = baseDraft({ items: [null, 5, 'x', [], item(1, 100)] });
+    assert.deepEqual(findForbiddenFields(draft), []);
+  });
+
+  test('items yang bukan array tidak diperiksa', () => {
+    assert.deepEqual(findForbiddenFields(baseDraft({ items: 'x' })), []);
+    assert.deepEqual(findForbiddenFields(baseDraft({ items: undefined })), []);
+  });
+});
