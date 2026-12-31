@@ -18,6 +18,8 @@ export class OnboardingController {
   #notice;
   #profile;
   #fields = {};
+  #message;
+  #next;
 
   constructor(dataService, { notice } = {}) {
     this.#dataService = dataService;
@@ -73,10 +75,20 @@ export class OnboardingController {
     const submit = createElement('button', 'btn btn-primary', 'Lanjutkan');
     submit.type = 'submit';
 
+    this.#message = createElement('p', 'alert');
+    this.#message.setAttribute('role', 'status');
+    this.#message.hidden = true;
+
+    this.#next = createElement('a', 'btn btn-secondary', 'Lanjut ke Dashboard');
+    this.#next.href = '#/dashboard';
+    this.#next.hidden = true;
+
     form.append(
       this.#buildField('openingBalance', 'onboarding-balance', 'Saldo awal (Rp)', balance),
       this.#buildField('trackingStartDate', 'onboarding-date', 'Tanggal mulai pencatatan', date),
       submit,
+      this.#message,
+      this.#next,
     );
     form.addEventListener('submit', (event) => this.#handleSubmit(event, form));
     return form;
@@ -132,6 +144,13 @@ export class OnboardingController {
 
   #handleSubmit(event, form) {
     event.preventDefault();
-    this.#showErrors(this.#findErrors(Object.fromEntries(new FormData(form))));
+    const errors = this.#findErrors(Object.fromEntries(new FormData(form)));
+    this.#showErrors(errors);
+
+    const valid = Object.keys(errors).length === 0;
+    this.#message.textContent = valid ? MESSAGES.done : '';
+    this.#message.className = valid ? 'alert alert--success' : 'alert';
+    this.#message.hidden = !valid;
+    this.#next.hidden = !valid;
   }
 }
