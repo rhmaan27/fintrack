@@ -75,6 +75,14 @@ const DEMO_CATEGORIES = deepFreeze({
   income: ['Gaji', 'Bonus', 'Hadiah', 'Bisnis', 'Investasi', 'Lainnya'],
 });
 
+const DEMO_PROFILE = deepFreeze({
+  displayName: 'Pengguna Demo',
+  openingBalance: 500000,
+  trackingStartDate: '2026-12-01',
+  oldestActiveTransactionDate: '2026-12-01',
+  today: '2026-12-25',
+});
+
 const DEMO_SUMMARY = deepFreeze({
   openingBalance: 500000,
   totalIncome: 3500000,
@@ -92,6 +100,53 @@ const DEMO_CATEGORY_SPENDING = deepFreeze([
   { category: 'Belum Dikategorikan', amount: 10000 },
 ]);
 
+const DEMO_REPORTS = deepFreeze({
+  daily: {
+    period: 'daily',
+    label: 'Harian — 25 Des 2026',
+    totalIncome: 0,
+    totalExpense: 45000,
+    netCashflow: -45000,
+    expenseByCategory: [
+      { category: 'Makanan', amount: 35000 },
+      { category: 'Belum Dikategorikan', amount: 10000 },
+    ],
+    incomeByCategory: [],
+  },
+  weekly: {
+    period: 'weekly',
+    label: 'Mingguan — 22 sampai 25 Des 2026',
+    totalIncome: 0,
+    totalExpense: 295000,
+    netCashflow: -295000,
+    expenseByCategory: [
+      { category: 'Pendidikan', amount: 250000 },
+      { category: 'Makanan', amount: 35000 },
+      { category: 'Belum Dikategorikan', amount: 10000 },
+    ],
+    incomeByCategory: [],
+  },
+  monthly: {
+    period: 'monthly',
+    label: 'Bulanan — Desember 2026',
+    totalIncome: 3500000,
+    totalExpense: 1395000,
+    netCashflow: 2105000,
+    expenseByCategory: [
+      { category: 'Tagihan', amount: 800000 },
+      { category: 'Pendidikan', amount: 250000 },
+      { category: 'Transportasi', amount: 150000 },
+      { category: 'Makanan', amount: 135000 },
+      { category: 'Hiburan', amount: 50000 },
+      { category: 'Belum Dikategorikan', amount: 10000 },
+    ],
+    incomeByCategory: [
+      { category: 'Gaji', amount: 3000000 },
+      { category: 'Bisnis', amount: 500000 },
+    ],
+  },
+});
+
 const DEMO_CASHFLOW = deepFreeze([
   { label: 'Minggu 1', income: 3000000, expense: 800000 },
   { label: 'Minggu 2', income: 0, expense: 300000 },
@@ -99,10 +154,34 @@ const DEMO_CASHFLOW = deepFreeze([
   { label: 'Minggu 4', income: 0, expense: 295000 },
 ]);
 
+const DEMO_ANALYSIS = deepFreeze({
+  status: 'sample',
+  observedDays: 24,
+  avg7: 35714,
+  avg30: 56250,
+  baseline: 43929,
+  estimatedDays: 60,
+  reliability: 'Rendah',
+  reliabilityNotes: [
+    'Jumlah hari pengamatan 24 hari: tingkat Sedang.',
+    'Pengeluaran harian sangat bervariasi (CV 3,07): tingkat Rendah.',
+    'Tingkat akhir mengikuti yang lebih rendah.',
+  ],
+  dayPattern: [
+    { day: 'Senin', factor: 1 },
+    { day: 'Selasa', factor: 1 },
+    { day: 'Rabu', factor: 1 },
+    { day: 'Kamis', factor: 1 },
+    { day: 'Jumat', factor: 1 },
+    { day: 'Sabtu', factor: 1 },
+    { day: 'Minggu', factor: 1 },
+  ],
+});
+
 const DEMO_RESILIENCE = deepFreeze({
   status: 'sample',
   estimatedDays: 60,
-  reliability: 'Sedang',
+  reliability: 'Rendah',
 });
 
 export class MockDataService {
@@ -133,6 +212,10 @@ export class MockDataService {
     return this.#copy(DEMO_CATEGORIES);
   }
 
+  async getProfile() {
+    return this.#copy(DEMO_PROFILE);
+  }
+
   async getSummary() {
     return this.#copy(DEMO_SUMMARY);
   }
@@ -141,8 +224,17 @@ export class MockDataService {
     return this.#copy(DEMO_CATEGORY_SPENDING);
   }
 
+  async getReport(period) {
+    const report = DEMO_REPORTS[period];
+    return report ? this.#copy(report) : null;
+  }
+
   async getCashflow() {
     return this.#copy(DEMO_CASHFLOW);
+  }
+
+  async getAnalysis() {
+    return this.#copy(DEMO_ANALYSIS);
   }
 
   async getResilience() {
