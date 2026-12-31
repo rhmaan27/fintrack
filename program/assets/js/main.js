@@ -1,6 +1,9 @@
 import { APP_CONFIG } from './config/appConfig.js';
 import { DashboardController } from './controllers/DashboardController.js';
 import { TransactionsController } from './controllers/TransactionsController.js';
+import { ReportsController } from './controllers/ReportsController.js';
+import { SettingsController } from './controllers/SettingsController.js';
+import { OnboardingController } from './controllers/OnboardingController.js';
 import { DEMO_NOTICE, MockDataService } from './dev/MockDataService.js';
 
 class HashRouter {
@@ -114,6 +117,9 @@ function bootstrap() {
   const shell = new AppShell(APP_CONFIG, {
     dashboard: () => new DashboardController(new MockDataService()),
     transactions: () => new TransactionsController(new MockDataService(), { notice: DEMO_NOTICE }),
+    reports: () => new ReportsController(new MockDataService(), { notice: DEMO_NOTICE }),
+    settings: () => new SettingsController(new MockDataService(), { notice: DEMO_NOTICE }),
+    onboarding: () => new OnboardingController(new MockDataService(), { notice: DEMO_NOTICE }),
   });
 
   if (!shell.isReady) {
