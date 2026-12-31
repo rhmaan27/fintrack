@@ -5,6 +5,14 @@ const createElement = (tag, className, text) => {
   return node;
 };
 
+const MESSAGES = Object.freeze({
+  balanceRequired: 'Saldo awal wajib diisi.',
+  balanceInvalid: 'Saldo awal harus berupa bilangan bulat Rp0 atau lebih.',
+  dateRequired: 'Tanggal mulai wajib diisi.',
+  dateFuture: 'Tanggal mulai tidak boleh lebih besar dari hari ini.',
+  done: 'Data awal valid. Belum disimpan karena aplikasi masih memakai data demo.',
+});
+
 export class OnboardingController {
   #dataService;
   #notice;
@@ -70,7 +78,7 @@ export class OnboardingController {
       this.#buildField('trackingStartDate', 'onboarding-date', 'Tanggal mulai pencatatan', date),
       submit,
     );
-    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('submit', (event) => this.#handleSubmit(event, form));
     return form;
   }
 
@@ -87,5 +95,36 @@ export class OnboardingController {
     field.append(label, control, error);
     this.#fields[name] = { control, error };
     return field;
+  }
+
+  #findErrors(values) {
+    const errors = {};
+    const balance = String(values.openingBalance ?? '').trim();
+    if (balance === '') {
+      errors.openingBalance = MESSAGES.balanceRequired;
+    } else if (!/^\d+$/.test(balance) || !Number.isSafeInteger(Number(balance))) {
+      errors.openingBalance = MESSAGES.balanceInvalid;
+    }
+    return errors;
+  }
+
+  #showErrors(errors) {
+    let firstInvalid = null;
+    Object.entries(this.#fields).forEach(([name, { control, error }]) => {
+      const text = errors[name] ?? '';
+      error.textContent = text;
+      if (text) {
+        control.setAttribute('aria-invalid', 'true');
+        firstInvalid ??= control;
+      } else {
+        control.removeAttribute('aria-invalid');
+      }
+    });
+    firstInvalid?.focus();
+  }
+
+  #handleSubmit(event, form) {
+    event.preventDefault();
+    this.#showErrors(this.#findErrors(Object.fromEntries(new FormData(form))));
   }
 }
