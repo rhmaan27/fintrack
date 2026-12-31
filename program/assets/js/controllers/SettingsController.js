@@ -31,6 +31,9 @@ export class SettingsController {
   #profile;
   #fields = {};
   #message;
+  #warning;
+  #confirmField;
+  #dateInput;
 
   constructor(dataService, { notice } = {}) {
     this.#dataService = dataService;
@@ -86,6 +89,16 @@ export class SettingsController {
     date.max = this.#profile.today;
     date.value = this.#profile.trackingStartDate;
 
+    this.#dateInput = date;
+    this.#warning = createElement('p', 'alert alert--warning', 'Tanggal mulai dimundurkan. Saldo awal harus menggambarkan saldo pada awal tanggal baru. Isi saldo awal baru dan beri konfirmasi.');
+    this.#warning.hidden = true;
+
+    const confirm = createElement('input');
+    confirm.type = 'checkbox';
+    confirm.name = 'confirm';
+    this.#confirmField = this.#buildCheckField('confirm', 'setting-confirm', 'Saya mengonfirmasi saldo awal baru sesuai tanggal mulai yang baru.', confirm);
+    this.#confirmField.hidden = true;
+
     const submit = createElement('button', 'btn btn-primary', 'Simpan pengaturan');
     submit.type = 'submit';
 
@@ -97,10 +110,13 @@ export class SettingsController {
       this.#buildField('displayName', 'setting-name', 'Nama tampilan', name),
       this.#buildField('openingBalance', 'setting-balance', 'Saldo awal (Rp)', balance, 'Saldo pada awal tanggal mulai pencatatan, sebelum transaksi pada tanggal tersebut.'),
       this.#buildField('trackingStartDate', 'setting-date', 'Tanggal mulai pencatatan', date),
+      this.#warning,
+      this.#confirmField,
       submit,
       this.#message,
     );
     form.addEventListener('submit', (event) => this.#handleSubmit(event, form));
+    date.addEventListener('change', () => this.#updateBackdateWarning());
     return form;
   }
 
@@ -126,6 +142,31 @@ export class SettingsController {
 
     this.#fields[name] = { control, error };
     return field;
+  }
+
+  #buildCheckField(name, id, labelText, control) {
+    const field = createElement('div', 'form-field form-check');
+    const label = createElement('label', null, labelText);
+    label.htmlFor = id;
+    control.id = id;
+
+    const error = createElement('p', 'form-error');
+    error.id = `${id}-error`;
+    control.setAttribute('aria-describedby', error.id);
+
+    field.append(control, label, error);
+    this.#fields[name] = { control, error };
+    return field;
+  }
+
+  #isBackdated() {
+    return Boolean(this.#dateInput.value) && this.#dateInput.value < this.#profile.trackingStartDate;
+  }
+
+  #updateBackdateWarning() {
+    const backdated = this.#isBackdated();
+    this.#warning.hidden = !backdated;
+    this.#confirmField.hidden = !backdated;
   }
 
   #handleSubmit(event, form) {
@@ -157,6 +198,10 @@ export class SettingsController {
       errors.trackingStartDate = MESSAGES.dateFuture;
     } else if (date > this.#profile.oldestActiveTransactionDate) {
       errors.trackingStartDate = `${MESSAGES.dateTooLate} (${formatDate(this.#profile.oldestActiveTransactionDate)}).`;
+    }
+
+    if (this.#isBackdated() && !values.confirm) {
+      errors.confirm = MESSAGES.confirmRequired;
     }
     return errors;
   }
