@@ -5,11 +5,23 @@ const createElement = (tag, className, text) => {
   return node;
 };
 
+const MESSAGES = Object.freeze({
+  balanceRequired: 'Saldo awal wajib diisi.',
+  balanceInvalid: 'Saldo awal harus berupa bilangan bulat Rp0 atau lebih.',
+  dateRequired: 'Tanggal mulai wajib diisi.',
+  dateFuture: 'Tanggal mulai tidak boleh lebih besar dari hari ini.',
+  dateTooLate: 'Tanggal mulai tidak boleh melewati transaksi aktif tertua',
+  confirmRequired: 'Centang konfirmasi untuk melanjutkan.',
+  saved: 'Pengaturan valid. Perubahan belum disimpan karena aplikasi masih memakai data demo.',
+  loadFailed: 'Pengaturan tidak dapat dimuat. Muat ulang halaman untuk mencoba lagi.',
+});
+
 export class SettingsController {
   #dataService;
   #notice;
   #profile;
   #fields = {};
+  #message;
 
   constructor(dataService, { notice } = {}) {
     this.#dataService = dataService;
@@ -68,13 +80,18 @@ export class SettingsController {
     const submit = createElement('button', 'btn btn-primary', 'Simpan pengaturan');
     submit.type = 'submit';
 
+    this.#message = createElement('p', 'alert');
+    this.#message.setAttribute('role', 'status');
+    this.#message.hidden = true;
+
     form.append(
       this.#buildField('displayName', 'setting-name', 'Nama tampilan', name),
       this.#buildField('openingBalance', 'setting-balance', 'Saldo awal (Rp)', balance, 'Saldo pada awal tanggal mulai pencatatan, sebelum transaksi pada tanggal tersebut.'),
       this.#buildField('trackingStartDate', 'setting-date', 'Tanggal mulai pencatatan', date),
       submit,
+      this.#message,
     );
-    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('submit', (event) => this.#handleSubmit(event, form));
     return form;
   }
 
@@ -100,5 +117,50 @@ export class SettingsController {
 
     this.#fields[name] = { control, error };
     return field;
+  }
+
+  #handleSubmit(event, form) {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(form));
+    const errors = this.#findErrors(values);
+    this.#showErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      this.#setMessage('', null);
+      return;
+    }
+    this.#setMessage(MESSAGES.saved, 'success');
+  }
+
+  #findErrors(values) {
+    const errors = {};
+    const balance = String(values.openingBalance ?? '').trim();
+    if (balance === '') {
+      errors.openingBalance = MESSAGES.balanceRequired;
+    } else if (!/^\d+$/.test(balance) || !Number.isSafeInteger(Number(balance))) {
+      errors.openingBalance = MESSAGES.balanceInvalid;
+    }
+    return errors;
+  }
+
+  #showErrors(errors) {
+    let firstInvalid = null;
+    Object.entries(this.#fields).forEach(([name, { control, error }]) => {
+      const text = errors[name] ?? '';
+      error.textContent = text;
+      if (text) {
+        control.setAttribute('aria-invalid', 'true');
+        firstInvalid ??= control;
+      } else {
+        control.removeAttribute('aria-invalid');
+      }
+    });
+    firstInvalid?.focus();
+  }
+
+  #setMessage(text, state) {
+    this.#message.textContent = text;
+    this.#message.className = state ? `alert alert--${state}` : 'alert';
+    this.#message.hidden = text === '';
   }
 }
