@@ -5,6 +5,15 @@ const createElement = (tag, className, text) => {
   return node;
 };
 
+const dateFormat = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const formatDate = (isoDate) => dateFormat.format(new Date(`${isoDate}T00:00:00Z`));
+
 const MESSAGES = Object.freeze({
   balanceRequired: 'Saldo awal wajib diisi.',
   balanceInvalid: 'Saldo awal harus berupa bilangan bulat Rp0 atau lebih.',
@@ -139,6 +148,15 @@ export class SettingsController {
       errors.openingBalance = MESSAGES.balanceRequired;
     } else if (!/^\d+$/.test(balance) || !Number.isSafeInteger(Number(balance))) {
       errors.openingBalance = MESSAGES.balanceInvalid;
+    }
+
+    const date = values.trackingStartDate;
+    if (!date) {
+      errors.trackingStartDate = MESSAGES.dateRequired;
+    } else if (date > this.#profile.today) {
+      errors.trackingStartDate = MESSAGES.dateFuture;
+    } else if (date > this.#profile.oldestActiveTransactionDate) {
+      errors.trackingStartDate = `${MESSAGES.dateTooLate} (${formatDate(this.#profile.oldestActiveTransactionDate)}).`;
     }
     return errors;
   }
