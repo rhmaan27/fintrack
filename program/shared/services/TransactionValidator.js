@@ -31,5 +31,15 @@ export function findForbiddenFields(draft) {
     return [];
   }
 
-  return collectForbidden(draft, '');
+const errors = collectForbidden(draft, '');
+
+  if (Array.isArray(draft.items)) {
+    draft.items.forEach((item, index) => {
+      if (isPlainObject(item)) {
+        errors.push(...collectForbidden(item, `items[${index}].`));
+      }
+    });
+  }
+
+  return errors;
 }
