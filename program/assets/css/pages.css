@@ -391,3 +391,26 @@
 .cat-row__fill--expense {
   background: var(--color-expense);
 }
+
+.analysis__metrics {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+ 
+.analysis__metric dt {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+ 
+.analysis__metric dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+ 
+@media (min-width: 1024px) {
+  .analysis__metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
