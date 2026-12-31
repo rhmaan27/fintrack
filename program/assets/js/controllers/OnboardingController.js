@@ -105,6 +105,13 @@ export class OnboardingController {
     } else if (!/^\d+$/.test(balance) || !Number.isSafeInteger(Number(balance))) {
       errors.openingBalance = MESSAGES.balanceInvalid;
     }
+
+    const date = values.trackingStartDate;
+    if (!date) {
+      errors.trackingStartDate = MESSAGES.dateRequired;
+    } else if (date > this.#profile.today) {
+      errors.trackingStartDate = MESSAGES.dateFuture;
+    }
     return errors;
   }
 
