@@ -69,82 +69,91 @@ export function normalizeRequiredText(value, maxCodePoints) {
   assertValidMaxCodePoints(maxCodePoints);
 
   if (value === null || value === undefined) {
-  return {
-    ok: false,
-    error: {
-      code: 'text_empty',
-      reason: 'Teks wajib diisi.',
-    },
-  };
-}
+    return {
+      ok: false,
+      error: {
+        code: 'text_empty',
+        reason: 'Teks wajib diisi.',
+      },
+    };
+  }
+
   if (typeof value !== 'string') {
-  return {
-    ok: false,
-    error: {
-      code: 'text_invalid',
-      reason: 'Input teks harus berupa string.',
-    },
-  };
-}
+    return {
+      ok: false,
+      error: {
+        code: 'text_empty',
+        reason: 'Input teks harus berupa string.',
+      },
+    };
+  }
 
   const normalized = normalizeRawText(value);
 
   if (hasControlCharacter(normalized)) {
-  return {
-    ok: false,
-    error: {
-      code: 'text_control_character',
-      reason: 'Teks tidak boleh mengandung karakter kontrol.',
-    },
-  };
-}
+    return {
+      ok: false,
+      error: {
+        code: 'text_control_character',
+        reason: 'Teks tidak boleh mengandung karakter kontrol.',
+      },
+    };
+  }
 
   const length = countCodePoints(normalized);
 
   if (length === 0) {
-  return {
-    ok: false,
-    error: {
-      code: 'text_empty',
-      reason: 'Teks tidak boleh kosong.',
-    },
-  };
-}
+    return {
+      ok: false,
+      error: {
+        code: 'text_empty',
+        reason: 'Teks tidak boleh kosong.',
+      },
+    };
+  }
+
   if (length > maxCodePoints) {
-  return {
-    ok: false,
-    error: {
-      code: 'text_too_long',
-      reason: `Teks tidak boleh melebihi ${maxCodePoints} karakter.`,
-      maxLength: maxCodePoints,
-      actualLength: length,
-    },
-  };
-}
+    return {
+      ok: false,
+      error: {
+        code: 'text_too_long',
+        reason: `Teks tidak boleh melebihi ${maxCodePoints} karakter.`,
+        maxLength: maxCodePoints,
+        actualLength: length,
+      },
+    };
+  }
 
   return { ok: true, value: normalized, length };
 }
 
-/**
- * Menormalisasi dan memvalidasi teks opsional (kosong/spasi saja menjadi null).
- * @param {unknown} value
- * @param {number} maxCodePoints
- * @returns {{ ok: true, value: string | null, length: number } | { ok: false, error: { code: string, maxLength?: number, actualLength?: number } }}
- */
 export function normalizeOptionalText(value, maxCodePoints) {
   assertValidMaxCodePoints(maxCodePoints);
 
   if (value === null || value === undefined) {
     return { ok: true, value: null, length: 0 };
   }
+
   if (typeof value !== 'string') {
-    return { ok: false, error: { code: 'text_invalid' } };
+    return {
+      ok: false,
+      error: {
+        code: 'text_empty',
+        reason: 'Input teks harus berupa string.',
+      },
+    };
   }
 
   const normalized = normalizeRawText(value);
 
   if (hasControlCharacter(normalized)) {
-    return { ok: false, error: { code: 'text_control_character' } };
+    return {
+      ok: false,
+      error: {
+        code: 'text_control_character',
+        reason: 'Teks tidak boleh mengandung karakter kontrol.',
+      },
+    };
   }
 
   const length = countCodePoints(normalized);
@@ -152,11 +161,13 @@ export function normalizeOptionalText(value, maxCodePoints) {
   if (length === 0) {
     return { ok: true, value: null, length: 0 };
   }
+
   if (length > maxCodePoints) {
     return {
       ok: false,
       error: {
         code: 'text_too_long',
+        reason: `Teks tidak boleh melebihi ${maxCodePoints} karakter.`,
         maxLength: maxCodePoints,
         actualLength: length,
       },

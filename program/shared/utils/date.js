@@ -45,7 +45,7 @@ export function isValidIsoDate(value) {
   const month = Number(match[2]);
   const day = Number(match[3]);
 
-  if (month < 1 || month > 12 || day < 1 || day > 31) {
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) {
     return false;
   }
 
@@ -223,10 +223,10 @@ export function addDays(iso, days) {
   }
 
   const year = result.getUTCFullYear();
-  if (year < 0 || year > 9999) {
+  if (year < 1 || year > 9999) {
     throw createDateError(
       'date_invalid',
-      'Hasil tanggal di luar rentang 0000–9999.',
+      'Hasil tanggal di luar rentang 0001–9999.',
       'date'
     );
   }

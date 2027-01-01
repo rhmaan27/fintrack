@@ -5,8 +5,8 @@
 | Task ID | BL-01 (Phase 3–4) |
 | Penyusun | Agriana Hermana — Anggota 2, OOP & Business Logic Developer |
 | Acuan utama | PRD Fintrack v1.6 — §5, §5.1, §7.2–7.5, §8, §10, §11.2–11.3, §16.9, §21 |
-| Status | **DRAFT — belum disepakati tim** |
-| Versi dokumen | 0.1 (2026-12-14) |
+| Status | **v1.0 — disepakati tim** |
+| Versi dokumen 1.1 (30-12-2026); sebelumnya 1.0 (2026-12-26).
 | Wajib ditinjau | Anggota 1 (Frontend), Anggota 3 (Database), Integration Lead |
 
 ## 0. Cara membaca dokumen ini
@@ -15,9 +15,10 @@ Setiap aturan diberi label sumber:
 
 - **[PRD §x]** — sudah ditetapkan PRD. Tidak perlu persetujuan ulang. Mengubahnya berarti merevisi PRD.
 - **[TURUNAN]** — konsekuensi logis dari PRD, tidak membuat keputusan baru. Reviewer cukup memeriksa kebenarannya.
-- **[USULAN KEP-nn]** — usulan Anggota 2 untuk hal yang belum diatur PRD. **Belum final** dan tidak boleh diimplementasikan permanen sebelum pemilik terkait setuju (daftar lengkap di §11).
+- **[DISEPAKATI KEP-nn]** — keputusan untuk hal yang belum diatur PRD; semula usulan Anggota 2 dan telah disetujui tim pada versi 1.0 (daftar lengkap di §11).
+| 1.1 | (30-12-2026) | Menambah kode `group_invalid` dan `profile_invalid` untuk payload grup dan profil yang tidak valid. |
 
-Hanya aturan **[PRD]** dan **[TURUNAN]** yang mengikat saat ini.
+Aturan **[PRD]**, **[TURUNAN]**, dan **[DISEPAKATI]** mengikat. Mengubah aturan **[DISEPAKATI]** memerlukan persetujuan ulang pemilik terkait.
 
 **Batasan penyusunan.** Dokumen ini disusun hanya dari PRD v1.6. Repository GitHub belum dapat diperiksa saat penyusunan (akses otomatis ke GitHub tidak tersedia), sehingga struktur folder, file domain, dan branch anggota lain **belum diverifikasi**. Sebelum dipakai sebagai acuan implementasi, pemilik dokumen perlu memeriksa repository dan mencocokkannya dengan §9 dan §11.
 
@@ -37,7 +38,7 @@ Hanya aturan **[PRD]** dan **[TURUNAN]** yang mengikat saat ini.
 
 ```js
 {
-  id: "UUID-grup-dari-client",      // [USULAN KEP-09] — lihat catatan di bawah
+  id: "UUID-grup-dari-client",      // [DISEPAKATI KEP-09] — lihat catatan di bawah
   type: "income" | "expense",
   totalAmount: 300000,
   transactionDate: "YYYY-MM-DD",
@@ -72,7 +73,7 @@ Selain `id` tingkat grup, bentuk ini sama dengan PRD §16.9A.
 ```
 
 - `requestId` dibuat satu kali per tindakan logis dan dipertahankan sampai hasil operasi diketahui. [PRD §11.3 butir 22]
-- Nama parameter RPC final (`p_*`) dan bentuk payload JSONB ditetapkan Anggota 3. Dokumen ini hanya menetapkan **isi** payload, bukan nama parameternya. [USULAN KEP-10]
+- Nama parameter RPC final (`p_*`) dan bentuk payload JSONB ditetapkan Anggota 3. Dokumen ini hanya menetapkan **isi** payload, bukan nama parameternya. [DISEPAKATI KEP-10]
 
 ### 1.5 Kontrak Strategy
 
@@ -80,8 +81,8 @@ Selain `id` tingkat grup, bentuk ini sama dengan PRD §16.9A.
 
 | Strategi | Bentuk `input` | Catatan |
 |---|---|---|
-| `SmartInputStrategy` | `{ text: string, today?: "YYYY-MM-DD" }` | `today` opsional untuk pengujian; default tanggal Asia/Jakarta dari `shared/utils/date.js`. [USULAN KEP-03] |
-| `ManualInputStrategy` | `{ type, totalAmount, transactionDate, title, notes?, category?, details?: [{ description, amount, category }] }` | `category` hanya dipakai bila `details` kosong (MF-2). Format nilai nominal dari form (angka atau string) belum ditetapkan. [USULAN KEP-02] |
+| `SmartInputStrategy` | `{ text: string, today?: "YYYY-MM-DD" }` | `today` opsional untuk pengujian; default tanggal Asia/Jakarta dari `shared/utils/date.js`. [DISEPAKATI KEP-03] |
+| `ManualInputStrategy` | `{ type, totalAmount, transactionDate, title, notes?, category?, details?: [{ description, amount, category }] }` | `category` hanya dipakai bila `details` kosong (MF-2). Format nilai nominal dari form (angka atau string) belum ditetapkan. [DISEPAKATI KEP-02] |
 
 Hasil `createDraft`:
 
@@ -90,9 +91,9 @@ Hasil `createDraft`:
 { ok: false, errors: [ { code, field, ... } ] }
 ```
 
-Kegagalan input pengguna adalah kejadian normal, bukan exception. Exception dipakai untuk pelanggaran kontrak pemrograman (misalnya method abstrak belum diimplementasikan). [USULAN KEP-01]
+Kegagalan input pengguna adalah kejadian normal, bukan exception. Exception dipakai untuk pelanggaran kontrak pemrograman (misalnya method abstrak belum diimplementasikan). [DISEPAKATI KEP-01]
 
-**Pembuatan UUID.** ID dibuat melalui generator yang dapat diinjeksi (default `crypto.randomUUID`) agar unit test deterministik dan modul tetap bebas DOM. ID yang sudah dibuat tidak diganti saat draft diedit, sehingga retry tetap stabil. [USULAN KEP-09]
+**Pembuatan UUID.** ID dibuat melalui generator yang dapat diinjeksi (default `crypto.randomUUID`) agar unit test deterministik dan modul tetap bebas DOM. ID yang sudah dibuat tidak diganti saat draft diedit, sehingga retry tetap stabil. [DISEPAKATI KEP-09]
 
 ---
 
@@ -102,7 +103,7 @@ Kegagalan input pengguna adalah kejadian normal, bukan exception. Exception dipa
 
 | Property | Tipe JS | Wajib | Aturan |
 |---|---|---|---|
-| `id` | `string` (UUID) | ya | [USULAN KEP-09] |
+| `id` | `string` (UUID) | ya | [DISEPAKATI KEP-09] |
 | `type` | `"income"` \| `"expense"` | ya | Tidak dapat diubah setelah dibuat. [PRD TX-10] |
 | `totalAmount` | `number` (safe integer) | ya | 1 .. `Number.MAX_SAFE_INTEGER`. [PRD §11.3 butir 7] |
 | `transactionDate` | `string` `YYYY-MM-DD` | ya | Lihat §6. |
@@ -135,7 +136,7 @@ Kegagalan input pengguna adalah kejadian normal, bukan exception. Exception dipa
 | **Draft** | Data polos (§1–2) | Ya | Input, preview, edit sebelum simpan |
 | **Domain object** (`TransactionGroup`, `TransactionItem`) | Instance class dengan field privat `#` | **Tidak** — invarian selalu terjaga | Data yang sudah tersimpan, dan operasi sesudah simpan |
 
-Draft menjadi `TransactionGroup` hanya jika lolos validator. Sebaliknya, `TransactionGroup` dapat diubah menjadi draft kembali. [USULAN KEP-05]
+Draft menjadi `TransactionGroup` hanya jika lolos validator. Sebaliknya, `TransactionGroup` dapat diubah menjadi draft kembali. [DISEPAKATI KEP-05]
 
 ### 3.2 Composition
 
@@ -153,7 +154,7 @@ Dipakai untuk membuat `TransactionGroup` dari hasil baca Supabase. Bentuk ini su
 | `createdAt`, `updatedAt` | `string` (ISO timestamp) | Hanya untuk tampilan; tidak dipakai dalam aturan bisnis. |
 | `items[]` | `Array` | Hanya **item aktif**. Tiap item: `id`, `displayNo`, `description`, `amount`, `category`, `createdAt`, `updatedAt`. |
 
-Catatan penting: kebijakan RLS hanya mengizinkan client membaca grup aktif dan item aktif pada grup aktif. [PRD §11.3 butir 30] Akibatnya, **model domain di frontend tidak pernah memegang data terhapus**, dan `deletedAt` tidak dimodelkan pada v1.0. Snapshot hasil replay idempotensi adalah **gambar historis**, bukan keadaan terkini. [PRD §11.3 butir 25] Persetujuan Anggota 3 diperlukan atas bentuk read model dan urutan item (usulan: `displayNo` naik). [USULAN KEP-13]
+Catatan penting: kebijakan RLS hanya mengizinkan client membaca grup aktif dan item aktif pada grup aktif. [PRD §11.3 butir 30] Akibatnya, **model domain di frontend tidak pernah memegang data terhapus**, dan `deletedAt` tidak dimodelkan pada v1.0. Snapshot hasil replay idempotensi adalah **gambar historis**, bukan keadaan terkini. [PRD §11.3 butir 25] Persetujuan Anggota 3 diperlukan atas bentuk read model dan urutan item (usulan: `displayNo` naik). [DISEPAKATI KEP-13]
 
 ### 3.4 Invarian `TransactionGroup`
 
@@ -188,6 +189,7 @@ Catatan penting: kebijakan RLS hanya mengizinkan client membaca grup aktif dan i
 | N-8 | Pelanggaran batas aman, termasuk agregat (total pemasukan aktif, total pengeluaran aktif, |saldo aktual|), dihentikan dengan `amount_out_of_range`. Tidak ada pembulatan diam-diam. | PRD §10.1 |
 | N-9 | Hasil parser harus integer persis. Hasil non-integer atau di atas MAX ditolak **sebelum** konversi yang tidak aman. | PRD SI-6, skenario 96 |
 | N-10 | **Tanpa double counting:** untuk setiap rekap kategori, Σ (item per kategori + Unallocated pada kategori fallback) harus sama dengan Σ `totalAmount` grup aktif. Ini menjadi invarian uji untuk `FinancialCalculator`. | PRD §7.7, skenario 22 |
+| N-11 | Parser nominal hanya mengenali awalan `Rp` dan satuan `k`, `rb`, `ribu`, `jt`, `juta` (tanpa `m` atau `miliar`). Titik bersama satuan (`2.500k`, `1.5jt`), angka berawalan nol (`Rp0300`, `007k`), spasi di dalam token, dan pecahan Rupiah ditolak sebagai ambigu atau tidak valid. | PRD SI-4, SI-7 |
 
 **Cara menghitung tanpa overflow (N-4).** Jumlah item tidak dijumlahkan langsung, karena beberapa nilai safe integer dapat menghasilkan hasil tidak aman. Gunakan sisa yang berkurang:
 
@@ -213,11 +215,11 @@ Jika selisih kelebihan (`excessAmount`) sendiri tidak aman, perhitungan berhenti
 | K-2 | Kategori **expense** (8): Makanan, Transportasi, Hiburan, Kebutuhan Pribadi, Pendidikan, Kesehatan, Tagihan, Belum Dikategorikan. Kategori **income** (6): Gaji, Bonus, Hadiah, Bisnis, Investasi, Lainnya. | PRD §8 |
 | K-3 | Kategori item harus anggota daftar untuk `type` grupnya. Pencocokan **persis** (string sama, termasuk huruf besar-kecil). Tidak ada pencocokan longgar. | PRD §8; TURUNAN untuk "persis" |
 | K-4 | Fallback Smart Input: expense → `Belum Dikategorikan`; income → `Lainnya`. | PRD SI-9 |
-| K-5 | Pencarian kategori lewat kamus kata kunci **sadar jenis**: hasil kamus dipakai hanya jika kategorinya berlaku untuk `type` grup; jika tidak, pakai fallback. Contoh: `pengeluaran 100k gaji` tidak boleh menghasilkan kategori `Gaji` pada grup expense. | [USULAN KEP-14] |
+| K-5 | Pencarian kategori lewat kamus kata kunci **sadar jenis**: hasil kamus dipakai hanya jika kategorinya berlaku untuk `type` grup; jika tidak, pakai fallback. Contoh: `pengeluaran 100k gaji` tidak boleh menghasilkan kategori `Gaji` pada grup expense. | [DISEPAKATI KEP-14] |
 | K-6 | Sisa yang belum dirinci masuk laporan sebagai `Belum Dikategorikan` (expense) atau `Lainnya` (income). Sisa ini **bukan item**. | PRD §7.7 |
 | K-7 | Grup tidak memiliki kategori sendiri. Field "kategori" pada Manual Form hanya menentukan kategori item otomatis ketika tidak ada rincian. | PRD MF-1, MF-2, §16.9A |
 | K-8 | Pilihan kategori di UI dibatasi sesuai jenis transaksi. | PRD MF-5 |
-| K-9 | Daftar kategori dan kamus kata kunci bersifat modular dan dapat diperluas tanpa mengubah mekanisme `TransactionParser`. Lokasi file belum ada di struktur PRD §11.4. | PRD §8; lokasi [USULAN KEP-15] |
+| K-9 | Daftar kategori dan kamus kata kunci bersifat modular dan dapat diperluas tanpa mengubah mekanisme `TransactionParser`. Lokasi file belum ada di struktur PRD §11.4. | PRD §8; lokasi [DISEPAKATI KEP-15] |
 
 Database adalah otoritas akhir kategori melalui tabel `categories` dan trigger. Daftar di `shared/` adalah salinan untuk umpan balik cepat, sehingga **perubahan kategori harus dilakukan di kedua tempat** dan diuji dengan fixture bersama (§9.3).
 
@@ -228,14 +230,14 @@ Database adalah otoritas akhir kategori melalui tabel `categories` dan trigger. 
 | ID | Aturan | Sumber |
 |---|---|---|
 | D-1 | Di batas UI dan service, tanggal berupa string `YYYY-MM-DD`; di PostgreSQL bertipe `DATE`. | PRD §16.9D |
-| D-2 | Harus tanggal kalender nyata (`2026-02-30` ditolak). Pemeriksaan dilakukan pada komponen tahun-bulan-hari, bukan lewat pembulatan otomatis `Date`. | TURUNAN |
+| D-2 | Harus tanggal kalender nyata (`2026-02-30` ditolak). Pemeriksaan dilakukan pada komponen tahun-bulan-hari, bukan lewat pembulatan otomatis `Date`. Tahun minimum `0001`: tahun `0000` ditolak karena PostgreSQL tidak menerimanya, dan hasil operasi tanggal di luar `0001`–`9999` ditolak. | TURUNAN |
 | D-3 | Tanggal default Smart Input = hari ini menurut **Asia/Jakarta**, bukan UTC dan bukan zona waktu perangkat. | PRD SI-8, §5 |
 | D-4 | `transactionDate ≤ hari ini (Asia/Jakarta)`; masa depan ditolak. | PRD §5, SET-9, skenario 87 |
 | D-5 | `transactionDate ≥ trackingStartDate` milik pengguna; sebelumnya ditolak. | PRD §5, SET-9, skenario 88 |
-| D-6 | Validator tidak membaca jam sendiri. Konteks diberikan pemanggil: `{ today, trackingStartDate }`. Ini membuat validator murni dan mudah diuji. | [USULAN KEP-03] |
+| D-6 | Validator tidak membaca jam sendiri. Konteks diberikan pemanggil: `{ today, trackingStartDate }`. Ini membuat validator murni dan mudah diuji. | [DISEPAKATI KEP-03] |
 | D-7 | Perbandingan tanggal memakai perbandingan string ISO (`"2026-12-14" <= "2026-12-14"`), bukan `new Date("YYYY-MM-DD")`, yang rawan bergeser karena zona waktu. | TURUNAN |
 | D-8 | **Database adalah otoritas.** Pemeriksaan di JavaScript hanya untuk umpan balik cepat; jam perangkat dapat berbeda dari jam server. Jika keduanya berbeda, hasil database yang berlaku. | PRD §11.3 butir 11 |
-| D-9 | Setelah simpan, tanggal grup tidak berubah (lihat O-8). | [USULAN KEP-06] |
+| D-9 | Setelah simpan, tanggal grup tidak berubah (lihat O-8). | [DISEPAKATI KEP-06] |
 
 `tracking_start_date` dan `opening_balance` diatur oleh `update_profile_settings` (SET-1..SET-10). `UserProfile` (BL-02) hanya menyimpan dan menyajikan nilai itu; aturan perubahannya tetap di database.
 
@@ -262,7 +264,7 @@ Urutan **wajib** (sama di JavaScript dan PostgreSQL): [PRD §5 Validasi teks; §
 
 Contoh: `"Makan   siang"` → `"Makan siang"`. [PRD skenario 99]
 
-Dua hal yang belum dijelaskan PRD dan memengaruhi paritas dengan database: (a) definisi tepat "karakter kontrak" (usulan: Unicode kategori `Cc`, yaitu U+0000–U+001F dan U+007F–U+009F, sehingga tab dan baris baru pada `notes` ikut ditolak), dan (b) apakah spasi Unicode lain seperti NBSP ikut di-trim. Usulan: ikuti PRD secara harfiah, yaitu hanya U+0020 yang dibuang dan dilipat. [USULAN KEP-12, KEP-07]
+Dua hal yang belum dijelaskan PRD dan memengaruhi paritas dengan database: (a) definisi tepat "karakter kontrak" (disepakati: Unicode kategori `Cc`, yaitu U+0000–U+001F dan U+007F–U+009F, sehingga tab dan baris baru pada `notes` ikut ditolak), dan (b) apakah spasi Unicode lain seperti NBSP ikut di-trim. Keputusan: ikuti PRD secara harfiah, yaitu hanya U+0020 yang dibuang dan dilipat. [DISEPAKATI KEP-12, KEP-07]
 
 ### 7.2 Hasil validasi
 
@@ -286,7 +288,7 @@ Dua hal yang belum dijelaskan PRD dan memengaruhi paritas dengan database: (a) d
 | `VALID_WITH_REMAINDER` | Σ item aktif < nominal grup | ya; sisa ditampilkan |
 | `INVALID` | Σ item aktif > nominal grup, atau pelanggaran aturan lain | **tidak** |
 
-Status dan perilakunya bersumber dari PRD §7.3. Nama enum, `normalizedDraft`, dan field hasil adalah **usulan** [USULAN KEP-04]. Hanya `normalizedDraft` yang boleh dikirim ke simpan, agar yang divalidasi sama dengan yang disimpan.
+Status dan perilakunya bersumber dari PRD §7.3. Nama enum, `normalizedDraft`, dan field hasil adalah **keputusan bersama** [DISEPAKATI KEP-04]. Hanya `normalizedDraft` yang boleh dikirim ke simpan, agar yang divalidasi sama dengan yang disimpan.
 
 ### 7.3 Aturan validasi
 
@@ -296,13 +298,13 @@ Status dan perilakunya bersumber dari PRD §7.3. Nama enum, `normalizedDraft`, d
 | V-2 | Aturan yang sama divalidasi ulang di database; validasi JavaScript **tidak boleh lebih longgar** dari database. | PRD §7.3 butir 6 |
 | V-3 | `items` boleh kosong. | PRD SI-2, §7.3 |
 | V-4 | ID grup dan item berformat UUID; ID item unik dalam draft. | TURUNAN |
-| V-5 | Draft yang memuat `userId`, `displayNo`, atau `requestId` ditolak (`forbidden_field`), agar tidak ada yang menyusupkan identitas atau nomor dari browser. | [USULAN KEP-04] |
+| V-5 | Draft yang memuat `userId`, `displayNo`, atau `requestId` ditolak (`forbidden_field`), agar tidak ada yang menyusupkan identitas atau nomor dari browser. | [DISEPAKATI KEP-04] |
 | V-6 | Validator murni: tanpa DOM, tanpa jam internal, tanpa akses Supabase. | PRD §11.1 |
-| V-7 | Batas jumlah item per grup tidak disebut PRD. Sampai diputuskan, domain **tidak** memberlakukan batas. | [USULAN KEP-16] |
+| V-7 | Batas jumlah item per grup tidak disebut PRD. Sampai diputuskan, domain **tidak** memberlakukan batas. | [DISEPAKATI KEP-16] |
 
 ### 7.4 Kode error
 
-Kode di bawah dibagi dua. Tanda **PRD** berarti sudah tercantum di PRD §21 butir 14; lainnya adalah usulan untuk disepakati bersama kode error database.
+Kode di bawah dibagi dua. Tanda **PRD** berarti sudah tercantum di PRD §21 butir 14; lainnya telah disepakati bersama kode error database (kode yang ditambahkan pada v1.0 dicatat di §12).
 
 | Kode | Kondisi | Status |
 |---|---|---|
@@ -310,20 +312,25 @@ Kode di bawah dibagi dua. Tanda **PRD** berarti sudah tercantum di PRD §21 buti
 | `idempotency_conflict`, `id_conflict` | Konflik idempotensi / UUID (database) | PRD |
 | `opening_balance_confirmation_required` | Tanggal mulai dimundurkan tanpa konfirmasi (database) | PRD |
 | `deleted`, `already_deleted`, `not_found` | Status hasil penghapusan (database) | PRD |
-| `amount_invalid` | Bukan number, bukan integer, atau < 1 | USULAN |
-| `type_invalid` | `type` bukan `income`/`expense` | USULAN |
-| `category_invalid` | Kategori tidak ada pada daftar jenis grup | USULAN |
-| `date_invalid` | Format salah atau bukan tanggal nyata | USULAN |
-| `date_in_future` | Tanggal setelah hari ini | USULAN |
-| `date_before_tracking_start` | Tanggal sebelum tanggal mulai pencatatan | USULAN |
-| `text_empty` | Teks wajib kosong / hanya spasi | USULAN |
-| `text_too_long` | Melebihi batas code point | USULAN |
-| `text_control_character` | Mengandung karakter kontrol | USULAN |
-| `items_exceed_total` | Σ item aktif melebihi nominal grup; membawa `excessAmount` | USULAN |
-| `duplicate_item_id`, `id_invalid` | UUID duplikat/salah format | USULAN |
-| `forbidden_field` | Draft memuat field terlarang | USULAN |
+| `amount_invalid` | Bukan number, bukan integer, atau < 1 | DISEPAKATI |
+| `type_invalid` | `type` bukan `income`/`expense` | DISEPAKATI |
+| `category_invalid` | Kategori tidak ada pada daftar jenis grup | DISEPAKATI |
+| `date_invalid` | Format salah atau bukan tanggal nyata | DISEPAKATI |
+| `date_in_future` | Tanggal setelah hari ini | DISEPAKATI |
+| `date_before_tracking_start` | Tanggal sebelum tanggal mulai pencatatan | DISEPAKATI |
+| `text_empty` | Teks wajib kosong, hanya spasi, `null`, atau bukan string | DISEPAKATI |
+| `text_too_long` | Melebihi batas code point | DISEPAKATI |
+| `text_control_character` | Mengandung karakter kontrol | DISEPAKATI |
+| `items_exceed_total` | Σ item aktif melebihi nominal grup; membawa `excessAmount` | DISEPAKATI |
+| `duplicate_item_id`, `id_invalid` | UUID duplikat/salah format | DISEPAKATI |
+| `forbidden_field` | Draft memuat field terlarang | DISEPAKATI |
+| `item_invalid` | Payload item bukan objek | DISEPAKATI |
+| `display_no_invalid` | `displayNo` bukan safe integer positif | DISEPAKATI |
+| `timestamp_invalid` | `createdAt` atau `updatedAt` kosong atau bukan string | DISEPAKATI |
+| `group_invalid` | Payload grup bukan objek, atau `items` bukan array | DISEPAKATI |
+| `profile_invalid` | Payload profil bukan objek | DISEPAKATI |
 
-Bentuk entri: `{ code: string, field: string, ... }`, dengan `field` berupa jalur seperti `"items[2].amount"`. Validator hanya menghasilkan **kode dan parameter**; teks pesan berbahasa Indonesia dipetakan oleh frontend. [USULAN KEP-04]
+Bentuk entri: `{ code: string, field: string, ... }`, dengan `field` berupa jalur seperti `"items[2].amount"`. Validator hanya menghasilkan **kode dan parameter**; teks pesan berbahasa Indonesia dipetakan oleh frontend. [DISEPAKATI KEP-04] Entri boleh memuat `reason` (petunjuk teks singkat, opsional) selain parameter seperti `maxLength` dan `actualLength`; frontend boleh mengabaikan `reason` dan tetap memetakan pesan dari `code`.
 
 ---
 
@@ -340,7 +347,7 @@ Aturan berlaku pada dua konteks yang berbeda. Perbedaannya penting untuk UI.
 | O-3 | Menghapus item dari draft berarti **membuang baris dari array** (belum ada yang tersimpan, jadi tidak ada soft delete). Unallocated dihitung ulang oleh validator. |
 | O-4 | Angka turunan (Σ item, Unallocated, selisih) **selalu diambil dari hasil validator**, tidak dihitung ulang di controller atau UI. [PRD §16.9B] |
 
-Penempatan fungsi bantu edit draft (tambah/ubah/buang item) belum diputuskan. [USULAN KEP-05]
+Penempatan fungsi bantu edit draft (tambah/ubah/buang item) belum diputuskan. [DISEPAKATI KEP-05]
 
 ### 8.2 Pada data tersimpan (melalui RPC)
 
@@ -361,7 +368,7 @@ Aturan umum untuk semua operasi tersimpan:
 - ID yang tidak ada atau milik pengguna lain menghasilkan `not_found` tanpa membocorkan keberadaannya. [PRD TX-12, skenario 35]
 - `display_no` tidak berubah dan tidak dipakai ulang. [PRD TX-8]
 
-**Hal yang diturunkan dari daftar RPC (perlu konfirmasi).** PRD hanya menyediakan `update_group_total` untuk mengubah grup tersimpan, dan TX-* hanya membahas edit item dan nominal grup. Karena itu, **judul, catatan, dan tanggal grup tidak dapat diubah setelah disimpan pada v1.0**. Salah jenis diperbaiki dengan menghapus dan membuat ulang grup. Ini perlu dikonfirmasi karena memengaruhi layar edit Anggota 1. [USULAN KEP-06]
+**Hal yang diturunkan dari daftar RPC (perlu konfirmasi).** PRD hanya menyediakan `update_group_total` untuk mengubah grup tersimpan, dan TX-* hanya membahas edit item dan nominal grup. Karena itu, **judul, catatan, dan tanggal grup tidak dapat diubah setelah disimpan pada v1.0**. Salah jenis diperbaiki dengan menghapus dan membuat ulang grup. Ini perlu dikonfirmasi karena memengaruhi layar edit Anggota 1. [DISEPAKATI KEP-06]
 
 **Manual Form tanpa rincian.** Sistem membuat satu item dengan `description` dari judul, `amount` = nominal grup, dan `category` pilihan pengguna. Pada Smart Input header saja (misalnya `pemasukan 5jt`), `items` **kosong** dan seluruh nominal menjadi Unallocated. Perbedaan perilaku ini bersumber dari PRD §5 (Item transaksi) dan SI-2/SI-12. [PRD]
 
@@ -373,7 +380,7 @@ Aturan umum untuk semua operasi tersimpan:
 
 | Domain / draft (camelCase) | Database (snake_case) | Catatan |
 |---|---|---|
-| `id` (grup) | `transaction_groups.id` | [USULAN KEP-09] |
+| `id` (grup) | `transaction_groups.id` | [DISEPAKATI KEP-09] |
 | `type` | `type` | `income`/`expense` |
 | `totalAmount` | `total_amount` | BIGINT |
 | `transactionDate` | `transaction_date` | DATE |
@@ -385,7 +392,7 @@ Aturan umum untuk semua operasi tersimpan:
 | — | `user_id` | **Tidak pernah dikirim**; dari `auth.uid()` |
 | `createdAt`, `updatedAt` | `created_at`, `updated_at` | Hanya dibaca |
 
-Pemetaan dilakukan oleh `SupabaseService`. Nama parameter RPC dan bentuk respons ditetapkan Anggota 3. [USULAN KEP-10, KEP-11]
+Pemetaan dilakukan oleh `SupabaseService`. Nama parameter RPC dan bentuk respons ditetapkan Anggota 3. [DISEPAKATI KEP-10, KEP-11]
 
 ### 9.2 Pembagian tanggung jawab
 
@@ -407,8 +414,8 @@ Prinsip: tidak boleh ada aturan bisnis yang hanya ada di satu sisi bila sisi lai
 - Nilai BIGINT dari Supabase diterima sebagai `number`. Setiap nilai diperiksa `Number.isSafeInteger()`; jika gagal, perhitungan berhenti dengan `amount_out_of_range`. [PRD §5.1]
 - Tanggal tetap string dari dan ke database; JavaScript tidak mengubahnya menjadi `Date` untuk disimpan.
 - Hash idempotensi dihitung database dari payload kanonis (tanpa `display_no` dan timestamp). JavaScript hanya wajib mengirim **teks ternormalisasi** dan **urutan item yang tetap**. [PRD §11.3 butir 21; skenario 49]
-- Fixture batas bersama (Lampiran B) dipakai oleh unit test JavaScript dan pengujian database agar hasil kedua sisi dapat dibandingkan. [USULAN KEP-17]
-- Sumber agregat untuk dashboard dan laporan (dihitung database atau dijumlahkan JavaScript dari data yang dibaca) memengaruhi bentuk input `FinancialCalculator` (BL-06) dan perlu diputuskan sebelum Phase 5. [USULAN KEP-18]
+- Fixture batas bersama (Lampiran B) dipakai oleh unit test JavaScript dan pengujian database agar hasil kedua sisi dapat dibandingkan. [DISEPAKATI KEP-17]
+- Sumber agregat untuk dashboard dan laporan (dihitung database atau dijumlahkan JavaScript dari data yang dibaca) memengaruhi bentuk input `FinancialCalculator` (BL-06) dan perlu diputuskan sebelum Phase 5. [DISEPAKATI KEP-18]
 
 ---
 
@@ -449,7 +456,7 @@ Hasil validasi:
 }
 ```
 
-Kapitalisasi `description` ("bensin" atau "Bensin") belum diputuskan. [USULAN KEP-19]
+Kapitalisasi `description` ("bensin" atau "Bensin") belum diputuskan. [DISEPAKATI KEP-19]
 
 ### 10.2 Rincian kurang (VALID_WITH_REMAINDER)
 
@@ -556,7 +563,7 @@ Hasil `ManualInputStrategy` untuk jenis pengeluaran, Rp75.000, judul "Isi pulsa"
 
 ### 10.7 Respons simpan (usulan bentuk; ditetapkan Anggota 3)
 
-PRD §16.9D hanya menyatakan respons memuat UUID, display ID, dan snapshot hasil operasi. Bentuk di bawah adalah usulan agar domain dapat langsung membentuk `TransactionGroup`. [USULAN KEP-11]
+PRD §16.9D hanya menyatakan respons memuat UUID, display ID, dan snapshot hasil operasi. Bentuk di bawah adalah usulan agar domain dapat langsung membentuk `TransactionGroup`. [DISEPAKATI KEP-11]
 
 ```json
 {
@@ -607,6 +614,8 @@ Hasil baca berikutnya hanya memuat item aktif. Nominal grup tetap; Unallocated d
 | `pengeluaran 100k bensin; 50k makan` | Header berdeskripsi disertai rincian lain (ambigu) | PRD SI-12 |
 | `pengeluaran 300k; bensin` | Segmen rincian tanpa nominal | PRD SI-3 |
 | `pengeluaran 99999999999999999999k` | Di luar batas aman; ditolak sebelum konversi | PRD skenario 96 |
+| `pengeluaran 2.500k` | Titik bersama satuan ambigu (2,5 juta atau 2.500) | PRD SI-7 |
+| `pengeluaran 5m` | Satuan tidak didukung | PRD SI-4 |
 
 Kode error parser difinalkan pada BL-04.
 
@@ -614,7 +623,7 @@ Kode error parser difinalkan pada BL-04.
 
 ## 11. Hal yang memerlukan persetujuan anggota lain
 
-Pemilik dokumen tidak boleh menganggap satu pun butir di bawah final sampai pemilik terkait menyetujuinya. Catat keputusan pada Issue/PR/README sesuai PRD §24.4.
+Seluruh butir di bawah telah disetujui sesuai rekomendasi Anggota 2 pada versi 1.0 (lihat §11.4). Perubahan berikutnya memerlukan persetujuan ulang pemilik terkait dan dicatat pada Issue/PR/README sesuai PRD §24.4.
 
 ### 11.1 Anggota 1 — Frontend
 
@@ -646,18 +655,27 @@ Pemilik dokumen tidak boleh menganggap satu pun butir di bawah final sampai pemi
 
 | ID | Butir | Catatan |
 |---|---|---|
-| KEP-15 | Lokasi dokumen ini (`docs/contracts/`) dan lokasi daftar kategori/kamus (`shared/constants/`) — keduanya folder baru yang belum ada di PRD §11.4 | PRD §11.4 butir 10 mengizinkan penambahan struktur; perlu dicatat di PRD/README |
+| KEP-15 | Lokasi dokumen ini (`dokumentasi/referensi/kontrak/`) dan lokasi daftar kategori/kamus (`shared/constants/`) — keduanya folder baru yang belum ada di PRD §11.4 | PRD §11.4 butir 10 mengizinkan penambahan struktur; perlu dicatat di PRD/README |
 | KEP-16 | Batas jumlah item per grup (PRD belum mengatur) | Tanpa batas sampai diputuskan |
 
 ### 11.4 Catatan persetujuan
 
 | Pihak | Status | Tanggal | Catatan |
 |---|---|---|---|
-| Anggota 1 (Frontend) | Belum | — | — |
-| Anggota 3 (Database) | Belum | — | — |
-| Integration Lead | Belum | — | — |
+| Anggota 1 (Frontend) | Setuju | — | Tanggal persetujuan belum dicatat |
+| Anggota 3 (Database) | Setuju | — | Tanggal persetujuan belum dicatat |
+| Integration Lead | Setuju | — | Tanggal persetujuan belum dicatat |
 
-Setelah ketiganya menyetujui (atau mengubah) butir KEP-nn, perbarui dokumen ini ke versi 1.0 dan ubah label **[USULAN]** menjadi **[DISEPAKATI]**.
+Persetujuan telah diberikan; dokumen diperbarui ke versi 1.0 dan label **[USULAN]** diubah menjadi **[DISEPAKATI]**.
+
+---
+
+## 12. Riwayat perubahan
+
+| Versi | Tanggal | Perubahan |
+|---|---|---|
+| 0.1 | 2026-12-14 | Draf awal untuk ditinjau tim. |
+| 1.0 | 2026-12-26 | Disepakati tim; label **[USULAN]** menjadi **[DISEPAKATI]**. Penyesuaian dari implementasi BL-02 dan utils: kode `item_invalid`, `display_no_invalid`, `timestamp_invalid` ditambahkan; `text_empty` juga untuk input bukan string; entri error boleh memuat `reason` opsional; D-2 menolak tahun `0000`; aturan baru N-11 untuk parser nominal; lokasi dokumen (KEP-15) menjadi `dokumentasi/referensi/kontrak/`. |
 
 ---
 

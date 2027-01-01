@@ -1,18 +1,11 @@
-/**
- * Fintrack — entry point aplikasi (FE-03).
- *
- * Tanggung jawab file ini:
- *  - menjalankan hash router untuk #/dashboard, #/transactions, #/reports, #/settings
- *  - menandai menu aktif (aria-current="page") dan memperbarui judul tab
- *  - menampilkan kerangka tiap halaman
- *
- * Belum termasuk: pengecekan sesi (AUTH-3), controller halaman, dan data.
- * Semua itu ditambahkan pada task berikutnya.
- */
-
 import { APP_CONFIG } from './config/appConfig.js';
+import { DashboardController } from './controllers/DashboardController.js';
+import { TransactionsController } from './controllers/TransactionsController.js';
+import { ReportsController } from './controllers/ReportsController.js';
+import { SettingsController } from './controllers/SettingsController.js';
+import { OnboardingController } from './controllers/OnboardingController.js';
+import { DEMO_NOTICE, MockDataService } from './dev/MockDataService.js';
 
-/** Router berbasis hash. Hanya mengenali rute yang diberikan konfigurasi. */
 class HashRouter {
   #routes;
   #defaultRoute;
@@ -38,7 +31,6 @@ class HashRouter {
     const route = match ? this.#routes.find((item) => item.id === match[1]) : null;
 
     if (!route) {
-      // Hash kosong atau tidak dikenal: ganti dengan rute default tanpa menambah riwayat.
       window.location.replace(this.#defaultRoute.hash);
       return;
     }
@@ -47,15 +39,17 @@ class HashRouter {
   }
 }
 
-/** Mengatur kerangka aplikasi: menu aktif, judul, dan isi halaman. */
 class AppShell {
   #config;
+  #controllers;
   #content;
   #navLinks;
   #hasRendered = false;
+  #renderToken = 0;
 
-  constructor(config) {
+  constructor(config, controllers = {}) {
     this.#config = config;
+    this.#controllers = controllers;
     this.#content = document.getElementById('app-content');
     this.#navLinks = Array.from(document.querySelectorAll('.app-nav a[data-route]'));
   }
@@ -64,16 +58,26 @@ class AppShell {
     return this.#content !== null;
   }
 
-  showRoute(route) {
+  async showRoute(route) {
+    const token = ++this.#renderToken;
     this.#markActiveNav(route);
     document.title = `${route.title} — ${this.#config.appName}`;
-    this.#content.replaceChildren(this.#buildPageSkeleton(route));
 
-    // Pindahkan fokus ke konten hanya saat berpindah halaman, bukan saat pertama dimuat.
+    const createController = this.#controllers[route.id];
+    const placeholder = createController ? 'Memuat halaman…' : undefined;
+    this.#content.replaceChildren(this.#buildPageSkeleton(route, placeholder));
+
     if (this.#hasRendered) {
       this.#content.focus();
     }
     this.#hasRendered = true;
+
+    if (createController) {
+      const page = await createController().render();
+      if (token === this.#renderToken) {
+        this.#content.replaceChildren(page);
+      }
+    }
   }
 
   #markActiveNav(route) {
@@ -86,7 +90,7 @@ class AppShell {
     });
   }
 
-  #buildPageSkeleton(route) {
+  #buildPageSkeleton(route, text = `Halaman ${route.title} sedang disiapkan.`) {
     const section = document.createElement('section');
     section.className = 'page stack';
     section.dataset.page = route.id;
@@ -101,7 +105,7 @@ class AppShell {
     card.className = 'card';
     const message = document.createElement('p');
     message.className = 'empty-state';
-    message.textContent = `Halaman ${route.title} sedang disiapkan.`;
+    message.textContent = text;
     card.append(message);
 
     section.append(header, card);
@@ -110,7 +114,13 @@ class AppShell {
 }
 
 function bootstrap() {
-  const shell = new AppShell(APP_CONFIG);
+  const shell = new AppShell(APP_CONFIG, {
+    dashboard: () => new DashboardController(new MockDataService()),
+    transactions: () => new TransactionsController(new MockDataService(), { notice: DEMO_NOTICE }),
+    reports: () => new ReportsController(new MockDataService(), { notice: DEMO_NOTICE }),
+    settings: () => new SettingsController(new MockDataService(), { notice: DEMO_NOTICE }),
+    onboarding: () => new OnboardingController(new MockDataService(), { notice: DEMO_NOTICE }),
+  });
 
   if (!shell.isReady) {
     console.error('Elemen #app-content tidak ditemukan di halaman ini.');
@@ -120,7 +130,9 @@ function bootstrap() {
   const router = new HashRouter({
     routes: APP_CONFIG.routes,
     defaultRouteId: APP_CONFIG.defaultRouteId,
-    onNavigate: (route) => shell.showRoute(route),
+    onNavigate: (route) => {
+      shell.showRoute(route).catch((error) => console.error(error));
+    },
   });
   router.start();
 }
