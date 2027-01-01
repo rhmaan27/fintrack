@@ -347,3 +347,7 @@ export function validate(draft, context = {}) {
     normalizedDraft,
   };
 }
+
+export const TransactionValidator = Object.freeze({
+  validate,
+});
