@@ -1,4 +1,8 @@
-import { validateAmount } from '../utils/currency.js';
+import {
+  validateAmount,
+  safeAddAmounts,
+  safeSubtractAmounts,
+} from '../utils/currency.js';
 import {
   isValidTransactionType,
   isCategoryForType,
@@ -22,7 +26,6 @@ const FORBIDDEN_FIELDS = Object.freeze([
   'unallocatedAmount',
 ]);
 
-const MAX_ITEMS_PER_GROUP = 50;
 
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -120,32 +123,35 @@ export function validateGroupFields(draft, context = {}) {
 }
 
 export function validateItems(items, context = {}) {
-  if (!Array.isArray(items) || items.length === 0) {
+  if (!Array.isArray(items)) {
     return {
-      errors: [{ code: 'items_required', field: 'items' }],
+      errors: [{ code: 'group_invalid', field: 'items' }],
       values: [],
+      itemsTotal: null,
+      unallocatedAmount: null,
+      excessAmount: 0,
     };
   }
 
   const errors = [];
-  if (items.length > MAX_ITEMS_PER_GROUP) {
-    errors.push({
-      code: 'items_too_many',
-      field: 'items',
-      maxItems: MAX_ITEMS_PER_GROUP,
-      actualItems: items.length,
-    });
-  }
-
   const groupType = context?.groupType;
   const hasValidType = isValidTransactionType(groupType);
+  const totalCheck = validateAmount(context?.totalAmount);
+  const hasValidTotal = totalCheck.ok;
   const seenIds = new Set();
   const values = [];
+
+  let itemsTotal = 0;
+  let remaining = hasValidTotal ? totalCheck.value : 0;
+  let excess = 0;
+  let excessOverflowError = null;
+  let hasInvalidAmount = false;
 
   items.forEach((item, index) => {
     const prefix = `items[${index}]`;
     if (!isPlainObject(item)) {
       errors.push({ code: 'item_invalid', field: prefix });
+      hasInvalidAmount = true;
       return;
     }
 
@@ -172,12 +178,36 @@ export function validateItems(items, context = {}) {
     } else {
       errors.push(withField(descriptionCheck.error, `${prefix}.description`));
     }
-    
+
     const amountCheck = validateAmount(item.amount);
     if (amountCheck.ok) {
       clean.amount = amountCheck.value;
+
+      if (itemsTotal !== null) {
+        const sumCheck = safeAddAmounts(itemsTotal, amountCheck.value, { min: 0 });
+        itemsTotal = sumCheck.ok ? sumCheck.value : null;
+      }
+
+      if (hasValidTotal) {
+        if (amountCheck.value <= remaining) {
+          remaining = safeSubtractAmounts(remaining, amountCheck.value).value;
+        } else {
+          const overage = safeSubtractAmounts(amountCheck.value, remaining).value;
+          remaining = 0;
+          if (!excessOverflowError) {
+            const nextExcess = safeAddAmounts(excess, overage, { min: 0 });
+            if (nextExcess.ok) {
+              excess = nextExcess.value;
+            } else {
+              excessOverflowError = nextExcess.error;
+              excess = null;
+            }
+          }
+        }
+      }
     } else {
       errors.push(withField(amountCheck.error, `${prefix}.amount`));
+      hasInvalidAmount = true;
     }
 
     if (hasValidType) {
@@ -195,5 +225,57 @@ export function validateItems(items, context = {}) {
     values.push(clean);
   });
 
-  return { errors, values };
+  if (hasInvalidAmount) {
+    return {
+      errors,
+      values,
+      itemsTotal: null,
+      unallocatedAmount: null,
+      excessAmount: 0,
+    };
+  }
+
+  if (!hasValidTotal) {
+    return {
+      errors,
+      values,
+      itemsTotal,
+      unallocatedAmount: null,
+      excessAmount: 0,
+    };
+  }
+
+  if (excessOverflowError) {
+    errors.push(withField(excessOverflowError, 'items'));
+    return {
+      errors,
+      values,
+      itemsTotal: null,
+      unallocatedAmount: null,
+      excessAmount: null,
+    };
+  }
+
+  if (excess > 0) {
+    errors.push({
+      code: 'items_exceed_total',
+      field: 'items',
+      excessAmount: excess,
+    });
+    return {
+      errors,
+      values,
+      itemsTotal,
+      unallocatedAmount: null,
+      excessAmount: excess,
+    };
+  }
+
+  return {
+    errors,
+    values,
+    itemsTotal,
+    unallocatedAmount: remaining,
+    excessAmount: 0,
+  };
 }
