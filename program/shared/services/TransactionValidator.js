@@ -1,5 +1,8 @@
 import { validateAmount } from '../utils/currency.js';
-import { isValidTransactionType } from '../constants/categories.js';
+import {
+  isValidTransactionType,
+  isCategoryForType,
+} from '../constants/categories.js';
 import { validateTransactionDate } from '../utils/date.js';
 import {
   TEXT_LIMITS,
@@ -134,6 +137,8 @@ export function validateItems(items, context = {}) {
     });
   }
 
+  const groupType = context?.groupType;
+  const hasValidType = isValidTransactionType(groupType);
   const seenIds = new Set();
   const values = [];
 
@@ -163,6 +168,18 @@ export function validateItems(items, context = {}) {
       clean.amount = amountCheck.value;
     } else {
       errors.push(withField(amountCheck.error, `${prefix}.amount`));
+    }
+
+    if (hasValidType) {
+      if (isCategoryForType(groupType, item.category)) {
+        clean.category = item.category;
+      } else {
+        errors.push({ code: 'category_invalid', field: `${prefix}.category` });
+      }
+    } else if (typeof item.category === 'string' && item.category.trim().length > 0) {
+      clean.category = item.category;
+    } else {
+      errors.push({ code: 'category_invalid', field: `${prefix}.category` });
     }
 
     values.push(clean);
