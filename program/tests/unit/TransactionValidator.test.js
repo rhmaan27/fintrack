@@ -480,3 +480,84 @@ describe('validateItems: kategori item', () => {
     }
   });
 });
+
+describe('validateItems: deskripsi item', () => {
+  test('deskripsi valid dinormalisasi (spasi dan NFC) lalu masuk ke values', () => {
+    const result = validateItems(
+      [{ ...item(1, 300_000), description: '  Makan   siang ' }],
+      { groupType: 'expense', totalAmount: 300_000 }
+    );
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.values[0].description, 'Makan siang');
+
+    const nfc = validateItems(
+      [{ ...item(1, 300_000), description: 'cafe\u0301' }],
+      { groupType: 'expense', totalAmount: 300_000 }
+    );
+    assert.deepEqual(nfc.errors, []);
+    assert.equal(nfc.values[0].description, 'caf\u00e9');
+  });
+
+  test('deskripsi kosong, spasi saja, null, undefined, dan bukan string ditolak dengan text_empty', () => {
+    for (const bad of ['', '   ', null, undefined, 5]) {
+      const result = validateItems(
+        [{ ...item(1, 300_000), description: bad }],
+        { groupType: 'expense', totalAmount: 300_000 }
+      );
+      assert.equal(result.errors.length, 1);
+      assert.equal(result.errors[0].code, 'text_empty');
+      assert.equal(result.errors[0].field, 'items[0].description');
+      assert.equal('description' in result.values[0], false);
+    }
+  });
+
+  test('deskripsi berkarakter kontrol ditolak dengan text_control_character', () => {
+    for (const bad of ['Makan\nsiang', 'Makan\tsiang']) {
+      const result = validateItems(
+        [{ ...item(1, 300_000), description: bad }],
+        { groupType: 'expense', totalAmount: 300_000 }
+      );
+      assert.equal(result.errors.length, 1);
+      assert.equal(result.errors[0].code, 'text_control_character');
+      assert.equal(result.errors[0].field, 'items[0].description');
+      assert.equal('description' in result.values[0], false);
+    }
+  });
+
+  test('batas 100 code point diterima (emoji dihitung satu) dan 101 ditolak dengan text_too_long', () => {
+    const exactAscii = validateItems(
+      [{ ...item(1, 300_000), description: 'a'.repeat(100) }],
+      { groupType: 'expense', totalAmount: 300_000 }
+    );
+    assert.deepEqual(exactAscii.errors, []);
+    assert.equal(exactAscii.values[0].description.length, 100);
+
+    const exactEmoji = validateItems(
+      [{ ...item(1, 300_000), description: '😀'.repeat(100) }],
+      { groupType: 'expense', totalAmount: 300_000 }
+    );
+    assert.deepEqual(exactEmoji.errors, []);
+
+    const overAscii = validateItems(
+      [{ ...item(1, 300_000), description: 'a'.repeat(101) }],
+      { groupType: 'expense', totalAmount: 300_000 }
+    );
+    assert.equal(overAscii.errors.length, 1);
+    assert.equal(overAscii.errors[0].code, 'text_too_long');
+    assert.equal(overAscii.errors[0].field, 'items[0].description');
+    assert.equal(overAscii.errors[0].maxLength, 100);
+    assert.equal(overAscii.errors[0].actualLength, 101);
+    assert.equal('description' in overAscii.values[0], false);
+
+    const overEmoji = validateItems(
+      [{ ...item(1, 300_000), description: '😀'.repeat(101) }],
+      { groupType: 'expense', totalAmount: 300_000 }
+    );
+    assert.equal(overEmoji.errors.length, 1);
+    assert.equal(overEmoji.errors[0].code, 'text_too_long');
+    assert.equal(overEmoji.errors[0].field, 'items[0].description');
+    assert.equal(overEmoji.errors[0].maxLength, 100);
+    assert.equal(overEmoji.errors[0].actualLength, 101);
+    assert.equal('description' in overEmoji.values[0], false);
+  });
+});
