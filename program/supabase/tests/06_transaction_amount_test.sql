@@ -5,9 +5,7 @@ SET LOCAL ROLE fintrack_core_owner;
 
 SELECT plan(12);
 
--- ==========================================
 -- PERSIAPAN ONBOARDING SEMENTARA
--- ==========================================
 
 SELECT lives_ok(
     $$
@@ -18,9 +16,7 @@ SELECT lives_ok(
     'Status onboarding sementara berhasil disiapkan'
 );
 
--- ==========================================
 -- FIXTURE GRUP TRANSAKSI
--- ==========================================
 
 SELECT lives_ok(
     $$
@@ -63,9 +59,7 @@ SELECT lives_ok(
     'Lima grup fixture berhasil dibuat'
 );
 
--- ==========================================
 -- PENGUJIAN transaction_groups.total_amount
--- ==========================================
 
 SELECT lives_ok(
     $$
@@ -153,9 +147,7 @@ SELECT throws_ok(
     'Total transaksi di atas batas maksimum ditolak'
 );
 
--- ==========================================
 -- PENGUJIAN transaction_items.amount
--- ==========================================
 
 SELECT lives_ok(
     $$
