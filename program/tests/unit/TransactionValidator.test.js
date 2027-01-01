@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   VALIDATION_STATUS,
+  TransactionValidator,
   findForbiddenFields,
   validate,
   validateGroupFields,
@@ -950,5 +951,25 @@ describe('validate: normalizedDraft', () => {
     assert.equal(draft.notes, '   ');
     assert.equal(draft.items.length, 1);
     assert.equal(draft.items[0].description, '  cafe\u0301   bensin ');
+  });
+});
+
+describe('TransactionValidator: ekspor objek kontrak', () => {
+  const context = { today: '2026-12-17', trackingStartDate: '2026-12-10' };
+
+  test('TransactionValidator.validate identik dengan fungsi validate dan VALIDATION_STATUS sesuai kontrak', () => {
+    assert.deepEqual(VALIDATION_STATUS, {
+      VALID: 'VALID',
+      VALID_WITH_REMAINDER: 'VALID_WITH_REMAINDER',
+      INVALID: 'INVALID',
+    });
+    assert.equal(Object.isFrozen(VALIDATION_STATUS), true);
+    assert.equal(Object.isFrozen(TransactionValidator), true);
+
+    const draft = baseDraft({ items: [item(1, 300_000)] });
+    assert.deepEqual(
+      TransactionValidator.validate(draft, context),
+      validate(draft, context)
+    );
   });
 });
