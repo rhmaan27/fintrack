@@ -236,3 +236,37 @@ describe('validateGroupFields: tanggal transaksi', () => {
     assert.deepEqual(errors.map((entry) => entry.field), ['id', 'transactionDate']);
   });
 });
+
+describe('validateGroupFields: judul dan catatan', () => {
+  test('judul dinormalisasi', () => {
+    const result = validateGroupFields(baseDraft({ title: '  Makan   siang ' }));
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.values.title, 'Makan siang');
+  });
+
+  test('judul kosong, spasi saja, null, dan bukan string ditolak dengan text_empty', () => {
+    for (const bad of ['', '   ', null, undefined, 5]) {
+      const errors = validateGroupFields(baseDraft({ title: bad })).errors;
+      assert.equal(errors.length, 1);
+      assert.equal(errors[0].code, 'text_empty');
+      assert.equal(errors[0].field, 'title');
+    }
+  });
+
+  test('judul berkarakter kontrol ditolak', () => {
+    const errors = validateGroupFields(baseDraft({ title: 'Makan\nsiang' })).errors;
+    assert.equal(errors[0].code, 'text_control_character');
+    assert.equal(errors[0].field, 'title');
+  });
+
+  test('skenario 97 dan 101: batas 100 code point, emoji dihitung satu', () => {
+    assert.deepEqual(validateGroupFields(baseDraft({ title: 'a'.repeat(100) })).errors, []);
+    assert.deepEqual(validateGroupFields(baseDraft({ title: '😀'.repeat(100) })).errors, []);
+    const errors = validateGroupFields(baseDraft({ title: 'a'.repeat(101) })).errors;
+    assert.equal(errors[0].code, 'text_too_long');
+    assert.equal(errors[0].field, 'title');
+    assert.equal(errors[0].maxLength, 100);
+    assert.equal(errors[0].actualLength, 101);
+    assert.equal(validateGroupFields(baseDraft({ title: '😀'.repeat(101) })).errors[0].code, 'text_too_long');
+  });
+});
