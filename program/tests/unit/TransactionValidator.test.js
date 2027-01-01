@@ -178,3 +178,61 @@ describe('validateGroupFields: kerangka, id, jenis, dan nominal utama', () => {
     assert.equal('type' in result.values, false);
   });
 });
+
+describe('validateGroupFields: tanggal transaksi', () => {
+  const context = { today: '2026-12-17', trackingStartDate: '2026-12-10' };
+
+  test('tanggal kalender nyata diterima tanpa konteks', () => {
+    for (const date of ['2026-12-17', '2028-02-29', '2099-01-01']) {
+      const result = validateGroupFields(baseDraft({ transactionDate: date }));
+      assert.deepEqual(result.errors, []);
+      assert.equal(result.values.transactionDate, date);
+    }
+  });
+
+  test('skenario 87 dan Lampiran B: format longgar dan non-kalender ditolak dengan date_invalid', () => {
+    for (const bad of ['2026-02-30', '2026-2-3', '17-12-2026', '', null, undefined, 20261217]) {
+      const errors = validateGroupFields(baseDraft({ transactionDate: bad }), context).errors;
+      assert.equal(errors.length, 1);
+      assert.equal(errors[0].code, 'date_invalid');
+      assert.equal(errors[0].field, 'transactionDate');
+    }
+  });
+
+  test('D-4: tanggal setelah hari ini ditolak, hari ini diterima', () => {
+    const future = validateGroupFields(baseDraft({ transactionDate: '2026-12-18' }), context).errors;
+    assert.equal(future[0].code, 'date_in_future');
+    assert.equal(future[0].field, 'transactionDate');
+    assert.deepEqual(validateGroupFields(baseDraft({ transactionDate: '2026-12-17' }), context).errors, []);
+  });
+
+  test('D-5: tanggal sebelum tanggal mulai pencatatan ditolak, tanggal mulai diterima', () => {
+    const early = validateGroupFields(baseDraft({ transactionDate: '2026-12-09' }), context).errors;
+    assert.equal(early[0].code, 'date_before_tracking_start');
+    assert.equal(early[0].field, 'transactionDate');
+    assert.deepEqual(validateGroupFields(baseDraft({ transactionDate: '2026-12-10' }), context).errors, []);
+  });
+
+  test('konteks kosong atau null tidak membatasi rentang tanggal', () => {
+    const draft = baseDraft({ transactionDate: '2099-01-01' });
+    assert.deepEqual(validateGroupFields(draft).errors, []);
+    assert.deepEqual(validateGroupFields(draft, null).errors, []);
+    assert.deepEqual(validateGroupFields(draft, { today: null, trackingStartDate: null }).errors, []);
+  });
+
+  test('konteks yang tidak valid adalah kesalahan pemanggil dan melempar error', () => {
+    assert.throws(
+      () => validateGroupFields(baseDraft(), { today: '17-12-2026' }),
+      (error) => error.code === 'date_invalid' && error.field === 'today'
+    );
+    assert.throws(
+      () => validateGroupFields(baseDraft(), { trackingStartDate: 'x' }),
+      (error) => error.code === 'date_invalid' && error.field === 'trackingStartDate'
+    );
+  });
+
+  test('galat tanggal dikumpulkan bersama galat field lain secara berurutan', () => {
+    const errors = validateGroupFields(baseDraft({ id: 'x', transactionDate: '2026-02-30' })).errors;
+    assert.deepEqual(errors.map((entry) => entry.field), ['id', 'transactionDate']);
+  });
+});
