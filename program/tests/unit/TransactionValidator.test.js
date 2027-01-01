@@ -882,3 +882,73 @@ describe('validate: status VALID dan VALID_WITH_REMAINDER', () => {
     assert.deepEqual(headerOnly.errors, []);
   });
 });
+
+describe('validate: normalizedDraft', () => {
+  const context = { today: '2026-12-17', trackingStartDate: '2026-12-10' };
+
+  test('BL-01 §10.1, §10.2, §10.4: draft valid mengembalikan normalizedDraft bersih', () => {
+    const items = [
+      item(1, 150_000, 'Transportasi'),
+      item(2, 100_000, 'Makanan'),
+      item(3, 50_000, 'Hiburan'),
+    ];
+    const full = validate(baseDraft({ items }), context);
+    assert.deepEqual(full.normalizedDraft, {
+      id: GROUP_ID,
+      type: 'expense',
+      totalAmount: 300_000,
+      transactionDate: '2026-12-17',
+      title: 'Pengeluaran',
+      notes: null,
+      items,
+    });
+
+    const remainder = validate(
+      baseDraft({
+        items: [item(1, 150_000, 'Transportasi'), item(2, 100_000, 'Makanan')],
+      }),
+      context
+    );
+    assert.equal(remainder.normalizedDraft.items.length, 2);
+
+    const headerOnly = validate(
+      baseDraft({
+        type: 'income',
+        totalAmount: 5_000_000,
+        title: 'Pemasukan',
+        items: [],
+      }),
+      context
+    );
+    assert.deepEqual(headerOnly.normalizedDraft.items, []);
+  });
+
+  test('skenario 49: normalizedDraft menormalisasi teks dan terpisah dari objek draft asli', () => {
+    const draft = baseDraft({
+      title: '  Makan   siang ',
+      notes: '   ',
+      extraFlag: true,
+      items: [
+        {
+          ...item(1, 300_000),
+          description: '  cafe\u0301   bensin ',
+          previewNo: 1,
+        },
+      ],
+    });
+    const result = validate(draft, context);
+    assert.equal(result.normalizedDraft.title, 'Makan siang');
+    assert.equal(result.normalizedDraft.notes, null);
+    assert.equal(result.normalizedDraft.items[0].description, 'caf\u00e9 bensin');
+    assert.equal('extraFlag' in result.normalizedDraft, false);
+    assert.equal('previewNo' in result.normalizedDraft.items[0], false);
+
+    result.normalizedDraft.title = 'Diubah';
+    result.normalizedDraft.items[0].description = 'Berubah';
+    result.normalizedDraft.items.push(item(2, 100));
+    assert.equal(draft.title, '  Makan   siang ');
+    assert.equal(draft.notes, '   ');
+    assert.equal(draft.items.length, 1);
+    assert.equal(draft.items[0].description, '  cafe\u0301   bensin ');
+  });
+});
