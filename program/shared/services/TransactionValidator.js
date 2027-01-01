@@ -3,6 +3,7 @@ import { isValidTransactionType } from '../constants/categories.js';
 import { validateTransactionDate } from '../utils/date.js';
 import {
   TEXT_LIMITS,
+  normalizeOptionalText,
   normalizeRequiredText,
 } from '../utils/textNormalizer.js';
 
@@ -101,7 +102,14 @@ export function validateGroupFields(draft, context = {}) {
     values.title = titleCheck.value;
   } else {
     errors.push(withField(titleCheck.error, 'title'));
-  }  
+  }
+  
+  const notesCheck = normalizeOptionalText(draft.notes, TEXT_LIMITS.NOTES);
+  if (notesCheck.ok) {
+    values.notes = notesCheck.value;
+  } else {
+    errors.push(withField(notesCheck.error, 'notes'));
+  }
   
   return { errors, values };
 }
