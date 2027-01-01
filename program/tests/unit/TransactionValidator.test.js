@@ -1,7 +1,11 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { findForbiddenFields, validateGroupFields } from '../../shared/services/TransactionValidator.js';
+import {
+  findForbiddenFields,
+  validateGroupFields,
+  validateItems,
+} from '../../shared/services/TransactionValidator.js';
 
 const GROUP_ID = '00000000-0000-4000-8000-0000000000aa';
 
@@ -322,4 +326,40 @@ describe('validateGroupFields: judul dan catatan', () => {
     assert.deepEqual(result.values, {});
   });
 
+});
+
+describe('validateItems: struktur dan batas array', () => {
+  test('items kosong atau bukan array ditolak dengan items_required', () => {
+    for (const bad of [null, undefined, 'bukan-array', {}, []]) {
+      const result = validateItems(bad);
+      assert.equal(result.errors.length, 1);
+      assert.equal(result.errors[0].code, 'items_required');
+      assert.equal(result.errors[0].field, 'items');
+      assert.deepEqual(result.values, []);
+    }
+  });
+
+  test('lebih dari 50 item menghasilkan galat items_too_many', () => {
+    const tooMany = Array.from({ length: 51 }, () => ({}));
+    const errors = validateItems(tooMany).errors;
+    const tooManyError = errors.find((entry) => entry.code === 'items_too_many');
+    assert.ok(tooManyError);
+    assert.equal(tooManyError.field, 'items');
+    assert.equal(tooManyError.maxItems, 50);
+    assert.equal(tooManyError.actualItems, 51);
+  });
+
+  test('elemen items yang bukan objek biasa ditolak dengan item_invalid', () => {
+    const result = validateItems([null, 'teks', [], 123]);
+    assert.equal(result.errors.length, 4);
+    assert.deepEqual(
+      result.errors.map((entry) => entry.code),
+      ['item_invalid', 'item_invalid', 'item_invalid', 'item_invalid']
+    );
+    assert.deepEqual(
+      result.errors.map((entry) => entry.field),
+      ['items[0]', 'items[1]', 'items[2]', 'items[3]']
+    );
+    assert.deepEqual(result.values, []);
+  });
 });
