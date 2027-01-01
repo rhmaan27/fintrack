@@ -1,6 +1,10 @@
 import { validateAmount } from '../utils/currency.js';
 import { isValidTransactionType } from '../constants/categories.js';
 import { validateTransactionDate } from '../utils/date.js';
+import {
+  TEXT_LIMITS,
+  normalizeRequiredText,
+} from '../utils/textNormalizer.js';
 
 const FORBIDDEN_FIELDS = Object.freeze([
   'userId',
@@ -91,6 +95,13 @@ export function validateGroupFields(draft, context = {}) {
   } else {
     errors.push(withField(dateCheck.error, 'transactionDate'));
   }
+  
+  const titleCheck = normalizeRequiredText(draft.title, TEXT_LIMITS.TITLE);
+  if (titleCheck.ok) {
+    values.title = titleCheck.value;
+  } else {
+    errors.push(withField(titleCheck.error, 'title'));
+  }  
   
   return { errors, values };
 }
