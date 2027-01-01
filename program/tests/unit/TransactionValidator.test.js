@@ -1,9 +1,11 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { findForbiddenFields } from '../../shared/services/TransactionValidator.js';
+import { findForbiddenFields, validateGroupFields } from '../../shared/services/TransactionValidator.js';
 
 const GROUP_ID = '00000000-0000-4000-8000-0000000000aa';
+
+const MAX = Number.MAX_SAFE_INTEGER;
 
 const uuid = (number) => `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
 
@@ -105,5 +107,74 @@ describe('findForbiddenFields: field terlarang pada item', () => {
   test('items yang bukan array tidak diperiksa', () => {
     assert.deepEqual(findForbiddenFields(baseDraft({ items: 'x' })), []);
     assert.deepEqual(findForbiddenFields(baseDraft({ items: undefined })), []);
+  });
+});
+
+describe('validateGroupFields: kerangka, id, jenis, dan nominal utama', () => {
+  test('payload bukan objek menghasilkan group_invalid tanpa nilai', () => {
+    for (const bad of [null, undefined, 5, 'x', []]) {
+      assert.deepEqual(validateGroupFields(bad), {
+        errors: [{ code: 'group_invalid', field: 'draft' }],
+        values: {},
+      });
+    }
+  });
+
+  test('draft valid menghasilkan nilai tanpa galat', () => {
+    const result = validateGroupFields(baseDraft());
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.values.id, GROUP_ID);
+    assert.equal(result.values.type, 'expense');
+    assert.equal(result.values.totalAmount, 300_000);
+  });
+
+  test('id bukan UUID ditolak dengan id_invalid, UUID huruf besar diterima', () => {
+    for (const bad of ['abc', '', 5, null, undefined]) {
+      assert.deepEqual(validateGroupFields(baseDraft({ id: bad })).errors, [
+        { code: 'id_invalid', field: 'id' },
+      ]);
+    }
+    assert.deepEqual(validateGroupFields(baseDraft({ id: GROUP_ID.toUpperCase() })).errors, []);
+  });
+
+  test('jenis selain income dan expense ditolak dengan type_invalid', () => {
+    for (const bad of ['transfer', 'Income', '', null, undefined, 5]) {
+      assert.deepEqual(validateGroupFields(baseDraft({ type: bad })).errors, [
+        { code: 'type_invalid', field: 'type' },
+      ]);
+    }
+    assert.deepEqual(validateGroupFields(baseDraft({ type: 'income' })).errors, []);
+  });
+
+  test('Lampiran B: nominal utama tidak valid ditolak dengan amount_invalid', () => {
+    for (const bad of [0, -1, 1.5, NaN, Infinity, '300', null, undefined]) {
+      const errors = validateGroupFields(baseDraft({ totalAmount: bad })).errors;
+      assert.equal(errors.length, 1);
+      assert.equal(errors[0].code, 'amount_invalid');
+      assert.equal(errors[0].field, 'totalAmount');
+    }
+  });
+
+  test('skenario 89 dan 90: MAX diterima dan MAX + 1 ditolak dengan amount_out_of_range', () => {
+    assert.deepEqual(validateGroupFields(baseDraft({ totalAmount: MAX })).errors, []);
+    assert.deepEqual(validateGroupFields(baseDraft({ totalAmount: 1 })).errors, []);
+    const errors = validateGroupFields(baseDraft({ totalAmount: MAX + 1 })).errors;
+    assert.equal(errors[0].code, 'amount_out_of_range');
+    assert.equal(errors[0].field, 'totalAmount');
+  });
+
+  test('seluruh galat dikumpulkan sekaligus dan berurutan', () => {
+    const result = validateGroupFields(baseDraft({ id: 'x', type: 'z', totalAmount: 0 }));
+    assert.deepEqual(result.errors.map((entry) => entry.field), ['id', 'type', 'totalAmount']);
+    assert.equal('id' in result.values, false);
+    assert.equal('type' in result.values, false);
+    assert.equal('totalAmount' in result.values, false);
+  });
+
+  test('field yang valid tetap masuk ke nilai walau field lain salah', () => {
+    const result = validateGroupFields(baseDraft({ type: 'z' }));
+    assert.equal(result.values.id, GROUP_ID);
+    assert.equal(result.values.totalAmount, 300_000);
+    assert.equal('type' in result.values, false);
   });
 });
