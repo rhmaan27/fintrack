@@ -328,29 +328,52 @@ describe('validateGroupFields: judul dan catatan', () => {
 
 });
 
-describe('validateItems: struktur dan batas array', () => {
-  test('items kosong atau bukan array ditolak dengan items_required', () => {
-    for (const bad of [null, undefined, 'bukan-array', {}, []]) {
-      const result = validateItems(bad);
-      assert.equal(result.errors.length, 1);
-      assert.equal(result.errors[0].code, 'items_required');
-      assert.equal(result.errors[0].field, 'items');
+describe('validateItems: struktur array sesuai kontrak BL-01', () => {
+  test('items bukan array ditolak dengan group_invalid', () => {
+    for (const bad of [null, undefined, 'bukan-array', {}, 123]) {
+      const result = validateItems(bad, { groupType: 'expense', totalAmount: 300_000 });
+      assert.deepEqual(result.errors, [{ code: 'group_invalid', field: 'items' }]);
       assert.deepEqual(result.values, []);
+      assert.equal(result.itemsTotal, null);
+      assert.equal(result.unallocatedAmount, null);
+      assert.equal(result.excessAmount, 0);
     }
   });
 
-  test('lebih dari 50 item menghasilkan galat items_too_many', () => {
-    const tooMany = Array.from({ length: 51 }, () => ({}));
-    const errors = validateItems(tooMany).errors;
-    const tooManyError = errors.find((entry) => entry.code === 'items_too_many');
-    assert.ok(tooManyError);
-    assert.equal(tooManyError.field, 'items');
-    assert.equal(tooManyError.maxItems, 50);
-    assert.equal(tooManyError.actualItems, 51);
+  test('items kosong diizinkan dan menghasilkan unallocatedAmount penuh', () => {
+    const withTotal = validateItems([], { groupType: 'income', totalAmount: 5_000_000 });
+    assert.deepEqual(withTotal.errors, []);
+    assert.deepEqual(withTotal.values, []);
+    assert.equal(withTotal.itemsTotal, 0);
+    assert.equal(withTotal.unallocatedAmount, 5_000_000);
+    assert.equal(withTotal.excessAmount, 0);
+
+    const withoutTotal = validateItems([]);
+    assert.deepEqual(withoutTotal.errors, []);
+    assert.deepEqual(withoutTotal.values, []);
+    assert.equal(withoutTotal.itemsTotal, 0);
+    assert.equal(withoutTotal.unallocatedAmount, null);
+    assert.equal(withoutTotal.excessAmount, 0);
+  });
+
+  test('lebih dari 50 item tetap diizinkan sesuai kontrak V-7', () => {
+    const fiftyOne = Array.from({ length: 51 }, (_, index) => item(index + 1, 1));
+    const result = validateItems(fiftyOne, {
+      groupType: 'expense',
+      totalAmount: 51,
+    });
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.values.length, 51);
+    assert.equal(result.itemsTotal, 51);
+    assert.equal(result.unallocatedAmount, 0);
+    assert.equal(result.excessAmount, 0);
   });
 
   test('elemen items yang bukan objek biasa ditolak dengan item_invalid', () => {
-    const result = validateItems([null, 'teks', [], 123]);
+    const result = validateItems([null, 'teks', [], 123], {
+      groupType: 'expense',
+      totalAmount: 300_000,
+    });
     assert.equal(result.errors.length, 4);
     assert.deepEqual(
       result.errors.map((entry) => entry.code),
@@ -361,6 +384,9 @@ describe('validateItems: struktur dan batas array', () => {
       ['items[0]', 'items[1]', 'items[2]', 'items[3]']
     );
     assert.deepEqual(result.values, []);
+    assert.equal(result.itemsTotal, null);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, 0);
   });
 });
 
@@ -559,5 +585,120 @@ describe('validateItems: deskripsi item', () => {
     assert.equal(overEmoji.errors[0].maxLength, 100);
     assert.equal(overEmoji.errors[0].actualLength, 101);
     assert.equal('description' in overEmoji.values[0], false);
+  });
+});
+
+describe('validateItems: konsistensi nominal dan overflow', () => {
+  test('BL-01 §10.1: jumlah item tepat sama dengan totalAmount menghasilkan unallocated 0', () => {
+    const items = [
+      item(1, 150_000, 'Transportasi'),
+      item(2, 100_000, 'Makanan'),
+      item(3, 50_000, 'Hiburan'),
+    ];
+    const result = validateItems(items, { groupType: 'expense', totalAmount: 300_000 });
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.itemsTotal, 300_000);
+    assert.equal(result.unallocatedAmount, 0);
+    assert.equal(result.excessAmount, 0);
+  });
+
+  test('BL-01 §10.2 & Lampiran B: jumlah item kurang dari totalAmount menyisakan unallocatedAmount', () => {
+    const remainder = validateItems(
+      [item(1, 150_000, 'Transportasi'), item(2, 100_000, 'Makanan')],
+      { groupType: 'expense', totalAmount: 300_000 }
+    );
+    assert.deepEqual(remainder.errors, []);
+    assert.equal(remainder.itemsTotal, 250_000);
+    assert.equal(remainder.unallocatedAmount, 50_000);
+    assert.equal(remainder.excessAmount, 0);
+
+    const lessByOne = validateItems([item(1, 99)], {
+      groupType: 'expense',
+      totalAmount: 100,
+    });
+    assert.deepEqual(lessByOne.errors, []);
+    assert.equal(lessByOne.itemsTotal, 99);
+    assert.equal(lessByOne.unallocatedAmount, 1);
+    assert.equal(lessByOne.excessAmount, 0);
+  });
+
+  test('BL-01 §10.3 & Lampiran B: jumlah item melebihi totalAmount ditolak items_exceed_total', () => {
+    const items = [
+      item(1, 150_000, 'Transportasi'),
+      item(2, 100_000, 'Makanan'),
+      item(3, 100_000, 'Hiburan'),
+    ];
+    const result = validateItems(items, { groupType: 'expense', totalAmount: 300_000 });
+    assert.deepEqual(result.errors, [
+      { code: 'items_exceed_total', field: 'items', excessAmount: 50_000 },
+    ]);
+    assert.equal(result.itemsTotal, 350_000);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, 50_000);
+
+    const overByOne = validateItems([item(1, 101)], {
+      groupType: 'expense',
+      totalAmount: 100,
+    });
+    assert.deepEqual(overByOne.errors, [
+      { code: 'items_exceed_total', field: 'items', excessAmount: 1 },
+    ]);
+    assert.equal(overByOne.itemsTotal, 101);
+    assert.equal(overByOne.unallocatedAmount, null);
+    assert.equal(overByOne.excessAmount, 1);
+  });
+
+  test('Lampiran B: dua item MAX pada grup MAX ditolak items_exceed_total tanpa overflow excessAmount', () => {
+    const result = validateItems([item(1, MAX), item(2, MAX)], {
+      groupType: 'expense',
+      totalAmount: MAX,
+    });
+    assert.deepEqual(result.errors, [
+      { code: 'items_exceed_total', field: 'items', excessAmount: MAX },
+    ]);
+    assert.equal(result.itemsTotal, null);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, MAX);
+  });
+
+  test('tiga item MAX pada grup MAX berhenti dengan amount_out_of_range saat excessAmount overflow', () => {
+    const result = validateItems([item(1, MAX), item(2, MAX), item(3, MAX)], {
+      groupType: 'expense',
+      totalAmount: MAX,
+    });
+    assert.equal(result.errors.length, 1);
+    assert.equal(result.errors[0].code, 'amount_out_of_range');
+    assert.equal(result.errors[0].field, 'items');
+    assert.equal(result.itemsTotal, null);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, null);
+  });
+
+  test('tanpa totalAmount valid atau bila ada nominal item rusak, unallocatedAmount bernilai null tanpa items_exceed_total', () => {
+    const missingTotal = validateItems([item(1, 100_000)], { groupType: 'expense' });
+    assert.deepEqual(missingTotal.errors, []);
+    assert.equal(missingTotal.itemsTotal, 100_000);
+    assert.equal(missingTotal.unallocatedAmount, null);
+    assert.equal(missingTotal.excessAmount, 0);
+
+    const invalidTotal = validateItems([item(1, 100_000)], {
+      groupType: 'expense',
+      totalAmount: 0,
+    });
+    assert.deepEqual(invalidTotal.errors, []);
+    assert.equal(invalidTotal.itemsTotal, 100_000);
+    assert.equal(invalidTotal.unallocatedAmount, null);
+    assert.equal(invalidTotal.excessAmount, 0);
+
+    const brokenItem = validateItems([item(1, 150_000), item(2, 'x')], {
+      groupType: 'expense',
+      totalAmount: 100_000,
+    });
+    assert.equal(brokenItem.errors.length, 1);
+    assert.equal(brokenItem.errors[0].code, 'amount_invalid');
+    assert.equal(brokenItem.errors[0].field, 'items[1].amount');
+    assert.equal(brokenItem.itemsTotal, null);
+    assert.equal(brokenItem.unallocatedAmount, null);
+    assert.equal(brokenItem.excessAmount, 0);
   });
 });
