@@ -116,45 +116,57 @@ export function validateGroupFields(draft, context = {}) {
   return { errors, values };
 }
 
-export function validateItems(items) {
-  const errors = [];
-  const normalizedItems = [];
-
+export function validateItems(items, context = {}) {
   if (!Array.isArray(items) || items.length === 0) {
-    errors.push({
-      code: 'items_required',
-      field: 'items',
-      message: 'Transaksi harus memiliki minimal 1 item.',
-    });
-    return { errors, values: normalizedItems };
+    return {
+      errors: [{ code: 'items_required', field: 'items' }],
+      values: [],
+    };
   }
 
+  const errors = [];
   if (items.length > MAX_ITEMS_PER_GROUP) {
     errors.push({
       code: 'items_too_many',
       field: 'items',
       maxItems: MAX_ITEMS_PER_GROUP,
       actualItems: items.length,
-      message: `Jumlah item maksimal ${MAX_ITEMS_PER_GROUP} per grup.`,
     });
   }
 
-  for (let index = 0; index < items.length; index += 1) {
-    const item = items[index];
-    const fieldPrefix = `items[${index}]`;
+  const seenIds = new Set();
+  const values = [];
 
-    if (!item || typeof item !== 'object' || Array.isArray(item)) {
-      errors.push({
-        code: 'item_invalid',
-        field: fieldPrefix,
-        message: 'Setiap item harus berupa objek.',
-      });
-      continue;
+  items.forEach((item, index) => {
+    const prefix = `items[${index}]`;
+    if (!isPlainObject(item)) {
+      errors.push({ code: 'item_invalid', field: prefix });
+      return;
     }
 
-    const normalized = {};
-    normalizedItems.push(normalized);
-  }
+    const clean = {};
 
-  return { errors, values: normalizedItems };
+    if (typeof item.id === 'string' && UUID_REGEX.test(item.id)) {
+      const lowered = item.id.toLowerCase();
+      if (seenIds.has(lowered)) {
+        errors.push({ code: 'duplicate_item_id', field: `${prefix}.id` });
+      } else {
+        seenIds.add(lowered);
+        clean.id = item.id;
+      }
+    } else {
+      errors.push({ code: 'id_invalid', field: `${prefix}.id` });
+    }
+
+    const amountCheck = validateAmount(item.amount);
+    if (amountCheck.ok) {
+      clean.amount = amountCheck.value;
+    } else {
+      errors.push(withField(amountCheck.error, `${prefix}.amount`));
+    }
+
+    values.push(clean);
+  });
+
+  return { errors, values };
 }
