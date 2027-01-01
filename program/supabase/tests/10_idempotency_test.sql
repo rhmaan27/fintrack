@@ -5,9 +5,9 @@ SET LOCAL ROLE postgres;
 
 SELECT plan(12);
 
--- =========================================================
+
 -- 1. FIXTURE USER
--- =========================================================
+
 
 INSERT INTO auth.users (
     instance_id,
@@ -40,9 +40,9 @@ VALUES (
     false
 );
 
--- =========================================================
+
 -- 2. PERSIAPAN PROFILE
--- =========================================================
+
 
 SET LOCAL ROLE fintrack_core_owner;
 
@@ -54,9 +54,9 @@ SET
     item_seq = 0
 WHERE user_id = '10000000-0000-4000-8000-000000000001';
 
--- =========================================================
+
 -- 3. REQUEST PERTAMA
--- =========================================================
+
 
 SET LOCAL ROLE authenticated;
 
@@ -105,9 +105,9 @@ SELECT is(
     'Request pertama berhasil tanpa replay'
 );
 
--- =========================================================
+
 -- 4. REPLAY IDENTIK
--- =========================================================
+
 
 SELECT set_config(
     'fintrack.test_replay_response',
@@ -154,9 +154,9 @@ SELECT is(
     'Snapshot replay sama dengan response pertama'
 );
 
--- =========================================================
+
 -- 5. MEMASTIKAN TIDAK ADA DUPLIKASI
--- =========================================================
+
 
 SET LOCAL ROLE fintrack_core_owner;
 
@@ -202,9 +202,9 @@ SELECT is(
     'Replay tidak menambah item_seq'
 );
 
--- =========================================================
+
 -- 6. REQUEST ID SAMA, PAYLOAD BERBEDA
--- =========================================================
+
 
 SET LOCAL ROLE authenticated;
 
@@ -235,9 +235,9 @@ SELECT throws_ok(
     'Request ID sama dengan payload berbeda ditolak'
 );
 
--- =========================================================
+
 -- 7. REQUEST ID SAMA, OPERASI BERBEDA
--- =========================================================
+
 
 SET LOCAL ROLE fintrack_core_owner;
 
@@ -256,9 +256,9 @@ SELECT throws_ok(
     'Request ID sama dengan operasi berbeda ditolak'
 );
 
--- =========================================================
+
 -- 8. PAYLOAD EKUIVALEN SETELAH NORMALISASI
--- =========================================================
+
 
 SET LOCAL ROLE authenticated;
 
@@ -295,9 +295,9 @@ SELECT is(
     'Payload ekuivalen setelah normalisasi dikenali sebagai replay'
 );
 
--- =========================================================
+
 -- 9. REQUEST ID BERBEDA, TRANSAKSI BARU
--- =========================================================
+
 
 SELECT set_config(
     'fintrack.test_new_response',
@@ -344,9 +344,9 @@ SELECT is(
     'Request baru menghasilkan grup transaksi kedua'
 );
 
--- =========================================================
+
 -- 10. FINISH
--- =========================================================
+
 
 SET LOCAL ROLE postgres;
 
