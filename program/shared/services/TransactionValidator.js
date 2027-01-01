@@ -279,3 +279,61 @@ export function validateItems(items, context = {}) {
     excessAmount: 0,
   };
 }
+
+export const VALIDATION_STATUS = Object.freeze({
+  VALID: 'VALID',
+  VALID_WITH_REMAINDER: 'VALID_WITH_REMAINDER',
+  INVALID: 'INVALID',
+});
+
+export function validate(draft, context = {}) {
+  if (!isPlainObject(draft)) {
+    return {
+      status: VALIDATION_STATUS.INVALID,
+      totalAmount: null,
+      itemsTotal: null,
+      unallocatedAmount: null,
+      excessAmount: 0,
+      errors: [{ code: 'group_invalid', field: 'draft' }],
+      normalizedDraft: null,
+    };
+  }
+
+  const forbiddenErrors = findForbiddenFields(draft);
+  const groupResult = validateGroupFields(draft, context);
+  const itemResult = validateItems(draft.items, {
+    groupType: groupResult.values.type,
+    totalAmount: groupResult.values.totalAmount,
+  });
+
+  const errors = [
+    ...forbiddenErrors,
+    ...groupResult.errors,
+    ...itemResult.errors,
+  ];
+
+  const totalAmount =
+    'totalAmount' in groupResult.values ? groupResult.values.totalAmount : null;
+
+  if (errors.length > 0) {
+    return {
+      status: VALIDATION_STATUS.INVALID,
+      totalAmount,
+      itemsTotal: itemResult.itemsTotal,
+      unallocatedAmount: itemResult.unallocatedAmount,
+      excessAmount: itemResult.excessAmount,
+      errors,
+      normalizedDraft: null,
+    };
+  }
+
+  return {
+    status: VALIDATION_STATUS.VALID,
+    totalAmount,
+    itemsTotal: itemResult.itemsTotal,
+    unallocatedAmount: itemResult.unallocatedAmount,
+    excessAmount: itemResult.excessAmount,
+    errors: [],
+    normalizedDraft: null,
+  };
+}
