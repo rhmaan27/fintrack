@@ -327,8 +327,13 @@ export function validate(draft, context = {}) {
     };
   }
 
+  const status =
+    itemResult.unallocatedAmount > 0
+      ? VALIDATION_STATUS.VALID_WITH_REMAINDER
+      : VALIDATION_STATUS.VALID;
+
   return {
-    status: VALIDATION_STATUS.VALID,
+    status,
     totalAmount,
     itemsTotal: itemResult.itemsTotal,
     unallocatedAmount: itemResult.unallocatedAmount,
