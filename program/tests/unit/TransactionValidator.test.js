@@ -269,4 +269,57 @@ describe('validateGroupFields: judul dan catatan', () => {
     assert.equal(errors[0].actualLength, 101);
     assert.equal(validateGroupFields(baseDraft({ title: '😀'.repeat(101) })).errors[0].code, 'text_too_long');
   });
+
+  test('skenario 102: catatan kosong, spasi saja, atau null menjadi null', () => {
+    for (const empty of ['', '   ', null, undefined]) {
+      const result = validateGroupFields(baseDraft({ notes: empty }));
+      assert.deepEqual(result.errors, []);
+      assert.equal(result.values.notes, null);
+    }
+  });
+
+  test('catatan dinormalisasi dan dibatasi 500 code point', () => {
+    assert.equal(validateGroupFields(baseDraft({ notes: ' catatan   penting ' })).values.notes, 'catatan penting');
+    assert.deepEqual(validateGroupFields(baseDraft({ notes: 'n'.repeat(500) })).errors, []);
+    const errors = validateGroupFields(baseDraft({ notes: 'n'.repeat(501) })).errors;
+    assert.equal(errors[0].code, 'text_too_long');
+    assert.equal(errors[0].field, 'notes');
+    assert.equal(errors[0].maxLength, 500);
+  });
+
+  test('catatan berkarakter kontrol atau bukan string ditolak', () => {
+    assert.equal(validateGroupFields(baseDraft({ notes: 'a\nb' })).errors[0].code, 'text_control_character');
+    assert.equal(validateGroupFields(baseDraft({ notes: 5 })).errors[0].code, 'text_empty');
+  });
+
+  test('draft valid lengkap menghasilkan enam nilai tanpa galat', () => {
+    const result = validateGroupFields(baseDraft({ notes: 'catatan' }));
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.values, {
+      id: GROUP_ID,
+      type: 'expense',
+      totalAmount: 300_000,
+      transactionDate: '2026-12-17',
+      title: 'Pengeluaran',
+      notes: 'catatan',
+    });
+  });
+
+  test('seluruh galat grup dikumpulkan sekaligus sesuai urutan field', () => {
+    const rusak = {
+      id: 'x',
+      type: 'z',
+      totalAmount: 0,
+      transactionDate: '2026-02-30',
+      title: '',
+      notes: 'n'.repeat(501),
+    };
+    const result = validateGroupFields(rusak);
+    assert.deepEqual(
+      result.errors.map((entry) => entry.field),
+      ['id', 'type', 'totalAmount', 'transactionDate', 'title', 'notes']
+    );
+    assert.deepEqual(result.values, {});
+  });
+
 });
