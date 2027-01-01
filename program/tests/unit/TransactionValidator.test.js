@@ -363,3 +363,71 @@ describe('validateItems: struktur dan batas array', () => {
     assert.deepEqual(result.values, []);
   });
 });
+
+describe('validateItems: id dan nominal item', () => {
+  test('item valid menerima id UUID termasuk huruf besar dan nominal sampai MAX', () => {
+    const single = validateItems([item(1, 300_000)], {
+      groupType: 'expense',
+      totalAmount: 300_000,
+    });
+    assert.deepEqual(single.errors, []);
+    assert.equal(single.values[0].id, uuid(1));
+    assert.equal(single.values[0].amount, 300_000);
+
+    const upperMax = validateItems(
+      [{ ...item(1, MAX), id: uuid(1).toUpperCase() }],
+      { groupType: 'expense', totalAmount: MAX }
+    );
+    assert.deepEqual(upperMax.errors, []);
+    assert.equal(upperMax.values[0].id, uuid(1).toUpperCase());
+    assert.equal(upperMax.values[0].amount, MAX);
+  });
+
+  test('id item bukan UUID ditolak dengan id_invalid', () => {
+    for (const bad of ['abc', '', 5, null, undefined]) {
+      const errors = validateItems([{ ...item(1, 300_000), id: bad }], {
+        groupType: 'expense',
+        totalAmount: 300_000,
+      }).errors;
+      assert.deepEqual(errors, [{ code: 'id_invalid', field: 'items[0].id' }]);
+    }
+  });
+
+  test('id item duplikat termasuk beda huruf besar/kecil ditolak dengan duplicate_item_id', () => {
+    const items = [
+      item(1, 100_000),
+      { ...item(2, 200_000), id: uuid(1).toUpperCase() },
+    ];
+    const result = validateItems(items, {
+      groupType: 'expense',
+      totalAmount: 300_000,
+    });
+    assert.deepEqual(result.errors, [
+      { code: 'duplicate_item_id', field: 'items[1].id' },
+    ]);
+    assert.equal(result.values[0].id, uuid(1));
+    assert.equal('id' in result.values[1], false);
+  });
+
+  test('nominal item tidak valid ditolak dengan amount_invalid', () => {
+    for (const bad of [0, -1, 1.5, NaN, Infinity, '100', null, undefined]) {
+      const errors = validateItems([item(1, bad)], {
+        groupType: 'expense',
+        totalAmount: 100_000,
+      }).errors;
+      assert.equal(errors.length, 1);
+      assert.equal(errors[0].code, 'amount_invalid');
+      assert.equal(errors[0].field, 'items[0].amount');
+    }
+  });
+
+  test('nominal item melebihi MAX ditolak dengan amount_out_of_range', () => {
+    const errors = validateItems([item(1, MAX + 1)], {
+      groupType: 'expense',
+      totalAmount: MAX,
+    }).errors;
+    assert.equal(errors.length, 1);
+    assert.equal(errors[0].code, 'amount_out_of_range');
+    assert.equal(errors[0].field, 'items[0].amount');
+  });
+});
