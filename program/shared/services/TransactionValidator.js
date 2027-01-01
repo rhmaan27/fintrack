@@ -332,6 +332,11 @@ export function validate(draft, context = {}) {
       ? VALIDATION_STATUS.VALID_WITH_REMAINDER
       : VALIDATION_STATUS.VALID;
 
+  const normalizedDraft = {
+    ...groupResult.values,
+    items: itemResult.values,
+  };
+
   return {
     status,
     totalAmount,
@@ -339,6 +344,6 @@ export function validate(draft, context = {}) {
     unallocatedAmount: itemResult.unallocatedAmount,
     excessAmount: itemResult.excessAmount,
     errors: [],
-    normalizedDraft: null,
+    normalizedDraft,
   };
 }
