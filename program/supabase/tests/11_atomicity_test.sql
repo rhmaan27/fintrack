@@ -1,9 +1,9 @@
 
 BEGIN;
 
--- ============================================================
+
 -- 1. SETUP FIXTURE
--- ============================================================
+
 
 SET LOCAL ROLE postgres;
 
@@ -51,9 +51,9 @@ SET
 WHERE user_id = '11100000-0000-4000-8000-000000000001';
 
 
--- ============================================================
+
 -- 2. MEMBUAT FUNCTION DAN TRIGGER SIMULASI KEGAGALAN
--- ============================================================
+
 
 SET LOCAL ROLE fintrack_core_owner;
 
@@ -80,9 +80,9 @@ FOR EACH ROW
 EXECUTE FUNCTION private.test_atomicity_failure();
 
 
--- ============================================================
+
 -- 3. MENYIAPKAN IDENTITAS PENGGUNA
--- ============================================================
+
 
 SET LOCAL ROLE authenticated;
 
@@ -99,9 +99,9 @@ SELECT set_config(
 );
 
 
--- ============================================================
+
 -- 4. MEMAKSA RPC GAGAL SAAT INSERT ITEM
--- ============================================================
+
 
 SELECT throws_ok(
     $$
@@ -131,9 +131,9 @@ SELECT throws_ok(
 );
 
 
--- ============================================================
+
 -- 5. MEMERIKSA ROLLBACK SETELAH KEGAGALAN
--- ============================================================
+
 
 SET LOCAL ROLE fintrack_core_owner;
 
@@ -186,9 +186,9 @@ SELECT ok(
 );
 
 
--- ============================================================
+
 -- 6. MENGHAPUS TRIGGER DAN FUNCTION SIMULASI
--- ============================================================
+
 
 SET LOCAL ROLE fintrack_core_owner;
 
@@ -198,9 +198,9 @@ ON public.transaction_items;
 DROP FUNCTION private.test_atomicity_failure();
 
 
--- ============================================================
+
 -- 7. MENCOBA KEMBALI REQUEST YANG SAMA
--- ============================================================
+
 
 SET LOCAL ROLE authenticated;
 
@@ -230,9 +230,9 @@ SELECT lives_ok(
 );
 
 
--- ============================================================
+
 -- 8. MEMASTIKAN DATA BERHASIL TERSIMPAN SECARA UTUH
--- ============================================================
+
 
 SET LOCAL ROLE fintrack_core_owner;
 
@@ -287,9 +287,9 @@ SELECT ok(
 );
 
 
--- ============================================================
+
 -- 9. SELESAI
--- ============================================================
+
 
 SELECT * FROM finish(true);
 
