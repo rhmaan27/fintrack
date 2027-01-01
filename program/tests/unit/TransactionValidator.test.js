@@ -431,3 +431,52 @@ describe('validateItems: id dan nominal item', () => {
     assert.equal(errors[0].field, 'items[0].amount');
   });
 });
+
+describe('validateItems: kategori item', () => {
+  test('kategori valid sesuai groupType diterima dan masuk ke values', () => {
+    const result = validateItems([item(1, 300_000, 'Makanan')], {
+      groupType: 'expense',
+      totalAmount: 300_000,
+    });
+    assert.deepEqual(result.errors, []);
+    assert.equal(result.values[0].category, 'Makanan');
+  });
+
+  test('kategori tidak sesuai groupType atau tidak dikenal ditolak dengan category_invalid', () => {
+    const wrongType = validateItems([item(1, 300_000, 'Makanan')], {
+      groupType: 'income',
+      totalAmount: 300_000,
+    });
+    assert.deepEqual(wrongType.errors, [
+      { code: 'category_invalid', field: 'items[0].category' },
+    ]);
+    assert.equal('category' in wrongType.values[0], false);
+
+    const unknown = validateItems([item(1, 300_000, 'KategoriAsal')], {
+      groupType: 'expense',
+      totalAmount: 300_000,
+    });
+    assert.deepEqual(unknown.errors, [
+      { code: 'category_invalid', field: 'items[0].category' },
+    ]);
+    assert.equal('category' in unknown.values[0], false);
+  });
+
+  test('bila groupType tidak tersedia atau tidak valid, kategori string tidak kosong tetap diterima', () => {
+    for (const ctx of [{}, { groupType: 'transfer' }, { groupType: null }]) {
+      const result = validateItems([item(1, 300_000, 'KategoriBebas')], ctx);
+      assert.deepEqual(result.errors, []);
+      assert.equal(result.values[0].category, 'KategoriBebas');
+    }
+  });
+
+  test('bila groupType tidak tersedia atau tidak valid, kategori kosong atau bukan string ditolak dengan category_invalid', () => {
+    for (const bad of ['', '   ', null, undefined, 5]) {
+      const result = validateItems([{ ...item(1, 300_000), category: bad }], { groupType: 'transfer' });
+      assert.deepEqual(result.errors, [
+        { code: 'category_invalid', field: 'items[0].category' },
+      ]);
+      assert.equal('category' in result.values[0], false);
+    }
+  });
+});
