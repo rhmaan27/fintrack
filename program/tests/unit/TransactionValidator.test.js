@@ -832,3 +832,53 @@ describe('validate: kerangka dan agregasi galat', () => {
     );
   });
 });
+
+describe('validate: status VALID dan VALID_WITH_REMAINDER', () => {
+  const context = { today: '2026-12-17', trackingStartDate: '2026-12-10' };
+
+  test('BL-01 §10.1: rincian pas menghasilkan status VALID tanpa galat', () => {
+    const items = [
+      item(1, 150_000, 'Transportasi'),
+      item(2, 100_000, 'Makanan'),
+      item(3, 50_000, 'Hiburan'),
+    ];
+    const result = validate(baseDraft({ items }), context);
+    assert.equal(result.status, VALIDATION_STATUS.VALID);
+    assert.equal(result.totalAmount, 300_000);
+    assert.equal(result.itemsTotal, 300_000);
+    assert.equal(result.unallocatedAmount, 0);
+    assert.equal(result.excessAmount, 0);
+    assert.deepEqual(result.errors, []);
+  });
+
+  test('BL-01 §10.2 & §10.4: rincian kurang dan items kosong menghasilkan VALID_WITH_REMAINDER', () => {
+    const remainder = validate(
+      baseDraft({
+        items: [item(1, 150_000, 'Transportasi'), item(2, 100_000, 'Makanan')],
+      }),
+      context
+    );
+    assert.equal(remainder.status, VALIDATION_STATUS.VALID_WITH_REMAINDER);
+    assert.equal(remainder.totalAmount, 300_000);
+    assert.equal(remainder.itemsTotal, 250_000);
+    assert.equal(remainder.unallocatedAmount, 50_000);
+    assert.equal(remainder.excessAmount, 0);
+    assert.deepEqual(remainder.errors, []);
+
+    const headerOnly = validate(
+      baseDraft({
+        type: 'income',
+        totalAmount: 5_000_000,
+        title: 'Pemasukan',
+        items: [],
+      }),
+      context
+    );
+    assert.equal(headerOnly.status, VALIDATION_STATUS.VALID_WITH_REMAINDER);
+    assert.equal(headerOnly.totalAmount, 5_000_000);
+    assert.equal(headerOnly.itemsTotal, 0);
+    assert.equal(headerOnly.unallocatedAmount, 5_000_000);
+    assert.equal(headerOnly.excessAmount, 0);
+    assert.deepEqual(headerOnly.errors, []);
+  });
+});
