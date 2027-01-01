@@ -1,5 +1,6 @@
 import { validateAmount } from '../utils/currency.js';
 import { isValidTransactionType } from '../constants/categories.js';
+import { validateTransactionDate } from '../utils/date.js';
 
 const FORBIDDEN_FIELDS = Object.freeze([
   'userId',
@@ -54,7 +55,7 @@ function withField(error, field) {
   return { ...error, field };
 }
 
-export function validateGroupFields(draft) {
+export function validateGroupFields(draft, context = {}) {
   if (!isPlainObject(draft)) {
     return {
       errors: [{ code: 'group_invalid', field: 'draft' }],
@@ -84,5 +85,12 @@ export function validateGroupFields(draft) {
     errors.push(withField(amountCheck.error, 'totalAmount'));
   }
 
+  const dateCheck = validateTransactionDate(draft.transactionDate, context);
+  if (dateCheck.ok) {
+    values.transactionDate = dateCheck.value;
+  } else {
+    errors.push(withField(dateCheck.error, 'transactionDate'));
+  }
+  
   return { errors, values };
 }
