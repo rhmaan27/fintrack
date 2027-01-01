@@ -19,6 +19,8 @@ const FORBIDDEN_FIELDS = Object.freeze([
   'unallocatedAmount',
 ]);
 
+const MAX_ITEMS_PER_GROUP = 50;
+
 function isPlainObject(value) {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
 }
@@ -112,4 +114,47 @@ export function validateGroupFields(draft, context = {}) {
   }
   
   return { errors, values };
+}
+
+export function validateItems(items) {
+  const errors = [];
+  const normalizedItems = [];
+
+  if (!Array.isArray(items) || items.length === 0) {
+    errors.push({
+      code: 'items_required',
+      field: 'items',
+      message: 'Transaksi harus memiliki minimal 1 item.',
+    });
+    return { errors, values: normalizedItems };
+  }
+
+  if (items.length > MAX_ITEMS_PER_GROUP) {
+    errors.push({
+      code: 'items_too_many',
+      field: 'items',
+      maxItems: MAX_ITEMS_PER_GROUP,
+      actualItems: items.length,
+      message: `Jumlah item maksimal ${MAX_ITEMS_PER_GROUP} per grup.`,
+    });
+  }
+
+  for (let index = 0; index < items.length; index += 1) {
+    const item = items[index];
+    const fieldPrefix = `items[${index}]`;
+
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      errors.push({
+        code: 'item_invalid',
+        field: fieldPrefix,
+        message: 'Setiap item harus berupa objek.',
+      });
+      continue;
+    }
+
+    const normalized = {};
+    normalizedItems.push(normalized);
+  }
+
+  return { errors, values: normalizedItems };
 }
