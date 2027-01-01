@@ -163,6 +163,16 @@ export function validateItems(items, context = {}) {
       errors.push({ code: 'id_invalid', field: `${prefix}.id` });
     }
 
+    const descriptionCheck = normalizeRequiredText(
+      item.description,
+      TEXT_LIMITS.DESCRIPTION
+    );
+    if (descriptionCheck.ok) {
+      clean.description = descriptionCheck.value;
+    } else {
+      errors.push(withField(descriptionCheck.error, `${prefix}.description`));
+    }
+    
     const amountCheck = validateAmount(item.amount);
     if (amountCheck.ok) {
       clean.amount = amountCheck.value;
