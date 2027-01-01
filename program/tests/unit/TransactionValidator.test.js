@@ -2,7 +2,9 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  VALIDATION_STATUS,
   findForbiddenFields,
+  validate,
   validateGroupFields,
   validateItems,
 } from '../../shared/services/TransactionValidator.js';
@@ -700,5 +702,133 @@ describe('validateItems: konsistensi nominal dan overflow', () => {
     assert.equal(brokenItem.itemsTotal, null);
     assert.equal(brokenItem.unallocatedAmount, null);
     assert.equal(brokenItem.excessAmount, 0);
+  });
+});
+
+describe('validate: kerangka dan agregasi galat', () => {
+  const context = { today: '2026-12-17', trackingStartDate: '2026-12-10' };
+
+  test('draft bukan objek biasa menghasilkan INVALID group_invalid tanpa normalizedDraft', () => {
+    for (const bad of [null, undefined, 5, 'x', []]) {
+      assert.deepEqual(validate(bad, context), {
+        status: VALIDATION_STATUS.INVALID,
+        totalAmount: null,
+        itemsTotal: null,
+        unallocatedAmount: null,
+        excessAmount: 0,
+        errors: [{ code: 'group_invalid', field: 'draft' }],
+        normalizedDraft: null,
+      });
+    }
+  });
+
+  test('items bukan array menghasilkan INVALID group_invalid pada field items', () => {
+    const result = validate(baseDraft({ items: 'bukan-array' }), context);
+    assert.equal(result.status, VALIDATION_STATUS.INVALID);
+    assert.equal(result.totalAmount, 300_000);
+    assert.equal(result.itemsTotal, null);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, 0);
+    assert.deepEqual(result.errors, [{ code: 'group_invalid', field: 'items' }]);
+    assert.equal(result.normalizedDraft, null);
+  });
+
+  test('field terlarang di grup atau item membuat draft INVALID meski field lain valid', () => {
+    const result = validate(
+      baseDraft({
+        userId: 'u',
+        items: [{ ...item(1, 300_000), displayNo: 5 }],
+      }),
+      context
+    );
+    assert.equal(result.status, VALIDATION_STATUS.INVALID);
+    assert.equal(result.totalAmount, 300_000);
+    assert.equal(result.itemsTotal, 300_000);
+    assert.equal(result.unallocatedAmount, 0);
+    assert.equal(result.excessAmount, 0);
+    assert.deepEqual(result.errors, [
+      { code: 'forbidden_field', field: 'userId' },
+      { code: 'forbidden_field', field: 'items[0].displayNo' },
+    ]);
+    assert.equal(result.normalizedDraft, null);
+  });
+
+  test('BL-01 §10.3: rincian melebihi totalAmount menghasilkan INVALID dengan excessAmount dan normalizedDraft null', () => {
+    const draft = baseDraft({
+      items: [
+        item(1, 150_000, 'Transportasi'),
+        item(2, 100_000, 'Makanan'),
+        item(3, 100_000, 'Hiburan'),
+      ],
+    });
+    const result = validate(draft, context);
+    assert.equal(result.status, VALIDATION_STATUS.INVALID);
+    assert.equal(result.totalAmount, 300_000);
+    assert.equal(result.itemsTotal, 350_000);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, 50_000);
+    assert.deepEqual(result.errors, [
+      { code: 'items_exceed_total', field: 'items', excessAmount: 50_000 },
+    ]);
+    assert.equal(result.normalizedDraft, null);
+  });
+
+  test('galat forbidden, grup, dan item dikumpulkan berurutan tanpa false-positive', () => {
+    const result = validate(
+      baseDraft({
+        requestId: 'r',
+        type: 'transfer',
+        totalAmount: 0,
+        items: [{ ...item(1, 100_000), category: 'KategoriBebas' }],
+      }),
+      context
+    );
+    assert.equal(result.status, VALIDATION_STATUS.INVALID);
+    assert.equal(result.totalAmount, null);
+    assert.equal(result.itemsTotal, 100_000);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, 0);
+    assert.deepEqual(
+      result.errors.map((entry) => entry.field),
+      ['requestId', 'type', 'totalAmount']
+    );
+    assert.equal(result.normalizedDraft, null);
+
+    const wrongCategory = validate(
+      baseDraft({ type: 'expense', items: [item(1, 300_000, 'Gaji')] }),
+      context
+    );
+    assert.equal(wrongCategory.status, VALIDATION_STATUS.INVALID);
+    assert.deepEqual(wrongCategory.errors, [
+      { code: 'category_invalid', field: 'items[0].category' },
+    ]);
+    assert.equal(wrongCategory.normalizedDraft, null);
+  });
+
+  test('Lampiran B: dua item MAX pada grup MAX menghasilkan INVALID items_exceed_total dengan excessAmount MAX', () => {
+    const result = validate(
+      baseDraft({ totalAmount: MAX, items: [item(1, MAX), item(2, MAX)] }),
+      context
+    );
+    assert.equal(result.status, VALIDATION_STATUS.INVALID);
+    assert.equal(result.totalAmount, MAX);
+    assert.equal(result.itemsTotal, null);
+    assert.equal(result.unallocatedAmount, null);
+    assert.equal(result.excessAmount, MAX);
+    assert.deepEqual(result.errors, [
+      { code: 'items_exceed_total', field: 'items', excessAmount: MAX },
+    ]);
+    assert.equal(result.normalizedDraft, null);
+  });
+
+  test('konteks tanggal tidak valid tetap melempar error dari validate', () => {
+    assert.throws(
+      () => validate(baseDraft(), { today: '17-12-2026' }),
+      (error) => error.code === 'date_invalid' && error.field === 'today'
+    );
+    assert.throws(
+      () => validate(baseDraft(), { trackingStartDate: 'x' }),
+      (error) => error.code === 'date_invalid' && error.field === 'trackingStartDate'
+    );
   });
 });
