@@ -237,6 +237,47 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "duplicate_item_id",
+      "ref": "BL-01, Lampiran B",
+      "description": "Dua item memiliki UUID yang sama tanpa membedakan huruf besar/kecil sehingga ditolak sebagai duplicate_item_id.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 300000,
+        "transactionDate": "2026-12-14",
+        "title": "Pengeluaran",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "bensin",
+            "amount": 150000,
+            "category": "Transportasi"
+          },
+          {
+            "id": "A7D2E4B0-5C1F-4E88-8B3A-6F9D1C2E7A40",
+            "description": "makan",
+            "amount": 150000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 300000,
+        "itemsTotal": 300000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "duplicate_item_id",
+            "field": "items[1].id"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
