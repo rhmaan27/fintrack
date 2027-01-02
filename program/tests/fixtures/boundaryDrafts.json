@@ -253,6 +253,35 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "amount_above_max_safe",
+      "ref": "BL-01 Lampiran B, §4 N-1, N-8",
+      "description": "Nominal grup tepat di atas Number.MAX_SAFE_INTEGER (9007199254740992) sehingga ditolak sebagai amount_out_of_range.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 9007199254740992,
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal di atas maksimum aman",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_out_of_range",
+            "reason": "Nominal berada di luar batas aman.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
