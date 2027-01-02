@@ -11,7 +11,7 @@ const UNIT_EXPONENT = Object.freeze({
 
 const UNSUPPORTED_UNIT_REGEX = /\d(?:m|miliar|milyar|t|triliun)$/;
 const AMOUNT_TOKEN_REGEX =
-  /^(rp)?([1-9]\d{0,2}(?:\.\d{3})+|0|[1-9]\d*)(?:,(\d+))?(k|rb|ribu|jt|juta)?$/;  
+  /^(rp)?([1-9]\d{0,2}(?:\.\d{3})+|0|[1-9]\d*)(?:,(\d+))?(k|rb|ribu|jt|juta)?$/;
 
 const rupiahFormatter = new Intl.NumberFormat('id-ID', {
   style: 'currency',
@@ -145,7 +145,7 @@ export function parseAmount(raw, opts = {}) {
         reason: 'Titik bersama satuan ambigu. Gunakan koma sebagai desimal, misalnya 2,5k.',
       },
     };
-  }  
+  }
   const scale = hasUnit ? UNIT_EXPONENT[unit] : 0;
 
   if (fracPart !== '' && scale === 0) {

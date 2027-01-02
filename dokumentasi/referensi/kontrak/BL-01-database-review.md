@@ -5,11 +5,11 @@
 | Dokumen acuan | BL-01 — Kontrak Draft Transaksi dan Aturan Domain Fintrack |
 | Acuan utama | PRD Fintrack v1.6 |
 | Penyusun | Anggota 3 — Database & Supabase Developer / Integration Lead |
-| Versi review | 0.3 |
-| Status | DRAFT — rekomendasi teknis, belum menjadi persetujuan seluruh tim |
-| Tanggal | 17 Desember 2026 |
+| Versi review | 1.0 |
+| Status | FINAL REVIEW — keputusan kontrak disepakati; realisasi implementasi diaudit terpisah |
+| Tanggal | 2 Januari 2027 |
 
-**Catatan versi 0.3:** bagian 4.1 diperjelas berdasarkan hasil pemeriksaan privilege local stack. Rancangan helper identitas belum diterapkan dan masih harus melewati pengujian runtime serta PostgREST sebelum DB-07.
+**Catatan versi 1.0:** review diselaraskan dengan BL-01 Transaction Contract v1.0. Pengujian SQL DB-08 lulus pada 2 Januari 2027; verifikasi pemetaan error melalui PostgREST/Supabase masih menjadi tindak lanjut.
 
 ## 1. Tujuan dan kedudukan dokumen
 
@@ -400,9 +400,9 @@ Ketentuan:
 - Kegagalan salah satu langkah harus membatalkan seluruh perubahan operasi.
 - Trigger yang sudah ada tetap menjadi lapisan perlindungan tambahan; core functions tetap harus mengunci baris dengan urutan yang konsisten agar race condition tidak membuka celah.
 
-## 7. Rencana implementasi database
+## 7. Riwayat tahapan implementasi database
 
-### DB-06 — Core Private Functions
+### DB-06 — Core Private Functions (selesai)
 
 1. Idempotency helper dan helper pembentukan hash kanonis.
 2. Helper validasi payload, nominal, tanggal, kategori, dan normalisasi teks.
@@ -415,7 +415,7 @@ Ketentuan:
 
 Seluruh fungsi inti berada di schema `private`, dimiliki `fintrack_core_owner`, dan tidak diekspos langsung kepada role client.
 
-### DB-07 — Public RPC dan security
+### DB-07 — Public RPC dan security (selesai)
 
 1. Public RPC wrappers dimiliki `fintrack_api_owner`.
 2. Penetapan dan pengujian jalur identitas pengguna dari JWT.
@@ -424,7 +424,7 @@ Seluruh fungsi inti berada di schema `private`, dimiliki `fintrack_core_owner`, 
 5. REVOKE dan GRANT eksplisit untuk tabel, schema, dan fungsi.
 6. Verifikasi ownership, `search_path`, dan privilege seluruh fungsi.
 
-### DB-08 — Database testing
+### DB-08 - Database testing (34 file / 651 test SQL lulus; verifikasi PostgREST tersisa)
 
 1. Pengujian aturan bisnis dan validasi.
 2. Pengujian idempotency serta replay.
@@ -432,7 +432,7 @@ Seluruh fungsi inti berada di schema `private`, dimiliki `fintrack_core_owner`, 
 4. Pengujian isolasi data antar-user.
 5. Pengujian RLS dan privilege.
 6. Pengujian atomicity dan rollback.
-7. Pengujian error mapping melalui PostgREST/Supabase.
+7. Verifikasi pemetaan error melalui PostgREST/Supabase (belum diverifikasi melalui suite SQL).
 
 Nama dan pembagian file migration dapat ditentukan berdasarkan satu tanggung jawab per migration. Perubahan nama parameter atau bentuk respons RPC setelah kontrak dipakai frontend harus diperlakukan sebagai perubahan kontrak dan dikoordinasikan.
 
@@ -451,23 +451,40 @@ Anggota 3 / Integration Lead bertanggung jawab untuk:
 
 Database tidak diubah hanya untuk menyesuaikan implementasi yang menyimpang dari PRD. Jika suatu kebutuhan belum diatur PRD, tetapkan keputusan teknis dan catat sebelum implementasi permanen. Jika keputusan mengubah perilaku produk, ajukan revisi PRD.
 
-## 9. Status review dan keputusan yang masih perlu dikunci
+## 9. Status keputusan dan realisasi implementasi
 
-| KEP | Rekomendasi Anggota 3 | Status |
-|---|---|---|
-| KEP-09 | Tambahkan UUID grup ke draft; UUID grup/item dibuat client | Rekomendasi teknis |
-| KEP-10 | Standarkan `p_request_id` dan `p_payload` untuk mutasi idempoten; rekomendasi idempotency universal | Rekomendasi teknis, perlu dicatat sebagai keputusan integrasi |
-| KEP-11 | Envelope sukses snake_case; error melalui mekanisme error PostgREST dan dipetakan SupabaseService | Rekomendasi teknis |
-| KEP-12 | NFC, trim/collapse U+0020, tolak C0/C1, hitung code point | Rekomendasi teknis; wajib fixture parity |
-| KEP-13 | Hanya data aktif; item `display_no ASC`; replay sebagai snapshot historis | Rekomendasi teknis |
-| KEP-14 | Database sebagai sumber kategori resmi; kamus kata kunci di JavaScript | Rekomendasi teknis |
-| KEP-15 | Pertahankan `dokumentasi/referensi/kontrak/` | Rekomendasi teknis |
-| KEP-16 | Tidak menetapkan batas bisnis jumlah item tanpa dasar PRD | Rekomendasi teknis |
-| KEP-17 | Gunakan fixture bersama dengan adapter untuk nilai non-JSON seperti NaN/Infinity | Rekomendasi teknis |
-| KEP-18 | Utamakan agregasi database; finalisasi sebelum Phase 5 | Rekomendasi teknis |
+Persetujuan KEP-09 sampai KEP-18 mengikuti BL-01 Transaction Contract v1.0, khususnya §11.4. Tabel berikut memisahkan status kesepakatan dari hasil audit implementasi. Status implementasi bukan status persetujuan ulang.
 
-Dokumen ini belum mengubah status persetujuan BL-01. Catat keputusan teknis yang telah ditetapkan pada repository dan sampaikan interface yang berdampak pada anggota lain. Setiap usulan yang mengubah aturan PRD harus melalui revisi PRD.
+| KEP | Status kesepakatan | Status implementasi per 2 Januari 2027 | Temuan audit |
+|---|---|---|---|
+| KEP-09 | Disepakati | Sebagian | Model grup dan item memvalidasi UUID. Generator UUID pada tahap pembuatan draft belum ditemukan di aplikasi. |
+| KEP-10 | Disepakati | Sesuai secara struktural | Ketujuh RPC mutasi menggunakan `p_request_id UUID` dan `p_payload JSONB`, serta mekanisme idempotency. |
+| KEP-11 | Disepakati | Sesuai secara struktural; adapter frontend belum terintegrasi | Ketujuh RPC menggunakan envelope sukses `ok`, `operation`, `replayed`, dan `data`. Pemetaan error melalui SupabaseService belum terintegrasi dengan frontend. |
+| KEP-12 | Disepakati | Sesuai | Normalisasi NFC, spasi U+0020, karakter kontrol C0/C1, dan hitung code point tersedia di `shared/utils/textNormalizer.js`. |
+| KEP-13 | Disepakati | Sebagian | RLS membatasi pembacaan pada grup dan item aktif. Read model bersarang dan integrasi pembacaan frontend belum tersedia. |
+| KEP-14 | Disepakati | Sesuai | Kategori frontend dan database konsisten, termasuk fallback expense dan income. |
+| KEP-15 | Disepakati | Sesuai | Dokumen kontrak berada di `dokumentasi/referensi/kontrak/`; konstanta kategori berada di `shared/constants/`. |
+| KEP-16 | Disepakati | Sesuai | Audit tidak menemukan batas bisnis maksimum jumlah item pada model, validasi, maupun fungsi penyimpanan grup. |
+| KEP-17 | Disepakati | Sebagian | Unit test model mencakup banyak kasus batas. Fixture JSON bersama belum ditemukan di `tests/`. |
+| KEP-18 | Disepakati (wajib diputuskan sebelum Phase 5) | Belum diputuskan dan belum diterapkan | Agregasi database merupakan rekomendasi Anggota 3, bukan keputusan final. Fungsi agregasi belum ditemukan; frontend masih menggunakan MockDataService. |
 
----
+### 9.1 Ringkasan audit
 
-**Acuan:** PRD Fintrack v1.6; BL-01 — Kontrak Draft Transaksi dan Aturan Domain Fintrack v0.1; hasil pemeriksaan privilege local Supabase pada 17 Desember 2026.
+- Ketujuh public RPC mutasi telah menggunakan pola parameter dan envelope respons yang konsisten.
+- Mekanisme idempotency menggunakan identitas pengguna dan request ID, pemeriksaan operasi/hash, serta penyimpanan snapshot hasil.
+- Normalisasi teks JavaScript telah mengikuti aturan kontrak yang disepakati.
+- RLS mendukung pembacaan data aktif, tetapi belum membuktikan tersedianya read model aplikasi.
+- Pengujian SQL database pada 2 Januari 2027 berhasil menjalankan 34 file dengan 651 test. Hasil tersebut tidak dengan sendirinya membuktikan seluruh perilaku integrasi frontend.
+- Frontend belum menggunakan Supabase sebagai sumber data aktual dan masih menggunakan MockDataService.
+
+### 9.2 Tindak lanjut integrasi
+
+1. Implementasikan generator UUID pada lapisan pembuatan draft agar ID stabil sejak draft dibuat.
+2. Implementasikan SupabaseService, termasuk pemetaan camelCase/snake_case dan error domain.
+3. Selesaikan read model grup dengan item aktif terurut `display_no ASC`, lalu integrasikan pembacaan frontend.
+4. Tambahkan fixture bersama untuk pengujian JavaScript dan database sesuai Lampiran B BL-01.
+5. Putuskan dan implementasikan sumber agregasi dashboard/laporan sebelum Phase 5. Keputusan kontraknya tetap mengikuti KEP-18.
+6. Pertahankan kebijakan tanpa batas bisnis jumlah item sampai ada perubahan PRD atau keputusan kontrak baru.
+7. Lakukan pengujian PostgREST dan integrasi end-to-end setelah SupabaseService terhubung.
+
+Tindak lanjut tersebut merupakan pekerjaan implementasi, bukan pembukaan kembali persetujuan KEP-09 sampai KEP-18.
