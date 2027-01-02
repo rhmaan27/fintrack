@@ -148,6 +148,34 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "items_not_array",
+      "ref": "BL-01 §7.4",
+      "description": "Properti items bukan array (objek) sehingga ditolak sebagai group_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 300000,
+        "transactionDate": "2026-12-14",
+        "title": "Pengeluaran",
+        "notes": null,
+        "items": {}
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 300000,
+        "itemsTotal": null,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "group_invalid",
+            "field": "items"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
