@@ -1033,6 +1033,35 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "draft_forbidden_display_no",
+      "ref": "BL-01 Lampiran B, §1.3, §7.3 V-5, §7.4",
+      "description": "Draft memuat field terlarang displayNo sehingga ditolak sebagai forbidden_field.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "displayNo": 1,
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Field terlarang displayNo",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "forbidden_field",
+            "field": "displayNo"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
