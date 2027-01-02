@@ -1004,6 +1004,35 @@
           "items": []
         }
       }
+    },
+    {
+      "id": "draft_forbidden_user_id",
+      "ref": "BL-01 Lampiran B, §1.3, §7.3 V-5, §7.4",
+      "description": "Draft memuat field terlarang userId sehingga ditolak sebagai forbidden_field.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "userId": "00000000-0000-4000-8000-000000000001",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Field terlarang userId",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "forbidden_field",
+            "field": "userId"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
