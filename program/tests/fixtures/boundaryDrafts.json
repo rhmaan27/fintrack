@@ -92,6 +92,51 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "amount_min_one",
+      "ref": "BL-01 Lampiran B, §4 N-1",
+      "description": "Nominal grup dan satu item tepat pada batas minimum valid (1) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 1,
+        "transactionDate": "2026-12-14",
+        "title": "Batas minimum nominal",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item minimum",
+            "amount": 1,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 1,
+        "itemsTotal": 1,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 1,
+          "transactionDate": "2026-12-14",
+          "title": "Batas minimum nominal",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item minimum",
+              "amount": 1,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
     }
   ]
 }
