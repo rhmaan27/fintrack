@@ -334,6 +334,36 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "item_invalid",
+      "ref": "BL-01 §2.2, §7.4",
+      "description": "Elemen items bukan objek biasa (null) sehingga ditolak sebagai item_invalid dengan itemsTotal dan unallocatedAmount null.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Item bukan objek",
+        "notes": null,
+        "items": [
+          null
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": null,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "item_invalid",
+            "field": "items[0]"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
