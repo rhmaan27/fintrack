@@ -1,0 +1,1388 @@
+{
+  "schemaVersion": "1.1",
+  "source": "BL-01-transaction-contract.md",
+  "context": {
+    "today": "2026-12-14",
+    "trackingStartDate": "2026-12-01"
+  },
+  "cases": [
+    {
+      "id": "max_safe_total_and_item",
+      "ref": "BL-01 Lampiran B",
+      "description": "Nominal grup dan satu item tepat pada batas Number.MAX_SAFE_INTEGER (9007199254740991) sehingga tetap VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 9007199254740991,
+        "transactionDate": "2026-12-14",
+        "title": "Batas maksimum aman",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item maksimum",
+            "amount": 9007199254740991,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 9007199254740991,
+        "itemsTotal": 9007199254740991,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 9007199254740991,
+          "transactionDate": "2026-12-14",
+          "title": "Batas maksimum aman",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item maksimum",
+              "amount": 9007199254740991,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "two_items_max_safe_exceed_total",
+      "ref": "BL-01 Lampiran B, §4 N-4",
+      "description": "Dua item bernominal MAX_SAFE_INTEGER pada grup MAX_SAFE_INTEGER menghasilkan itemsTotal null dan excessAmount 9007199254740991.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 9007199254740991,
+        "transactionDate": "2026-12-14",
+        "title": "Dua item batas maksimum",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item maksimum 1",
+            "amount": 9007199254740991,
+            "category": "Makanan"
+          },
+          {
+            "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+            "description": "item maksimum 2",
+            "amount": 9007199254740991,
+            "category": "Transportasi"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 9007199254740991,
+        "itemsTotal": null,
+        "unallocatedAmount": null,
+        "excessAmount": 9007199254740991,
+        "errors": [
+          {
+            "code": "items_exceed_total",
+            "field": "items",
+            "excessAmount": 9007199254740991
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "amount_min_one",
+      "ref": "BL-01 Lampiran B, §4 N-1",
+      "description": "Nominal grup dan satu item tepat pada batas minimum valid (1) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 1,
+        "transactionDate": "2026-12-14",
+        "title": "Batas minimum nominal",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item minimum",
+            "amount": 1,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 1,
+        "itemsTotal": 1,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 1,
+          "transactionDate": "2026-12-14",
+          "title": "Batas minimum nominal",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item minimum",
+              "amount": 1,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "amount_zero",
+      "ref": "BL-01 Lampiran B, §4 N-1",
+      "description": "Nominal grup bernilai 0 (di bawah batas minimum 1) sehingga ditolak sebagai amount_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 0,
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal nol",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_invalid",
+            "reason": "Nominal minimal 1.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "amount_negative",
+      "ref": "BL-01 Lampiran B, §4 N-1",
+      "description": "Nominal grup bernilai negatif (-1) sehingga ditolak sebagai amount_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": -1,
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal negatif",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_invalid",
+            "reason": "Nominal minimal 1.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "amount_decimal",
+      "ref": "BL-01 Lampiran B, §4 N-2",
+      "description": "Nominal grup berupa bilangan desimal (1.5) sehingga ditolak sebagai amount_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 1.5,
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal desimal",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_invalid",
+            "reason": "Nominal harus berupa bilangan bulat.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "amount_string",
+      "ref": "BL-01 Lampiran B, §4 N-2",
+      "description": "Nominal grup berupa string (\"300\") sehingga ditolak sebagai amount_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": "300",
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal string",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_invalid",
+            "reason": "Nominal harus berupa bilangan bulat.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "amount_above_max_safe",
+      "ref": "BL-01 Lampiran B, §4 N-1, N-8",
+      "description": "Nominal grup tepat di atas Number.MAX_SAFE_INTEGER (9007199254740992) sehingga ditolak sebagai amount_out_of_range.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 9007199254740992,
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal di atas maksimum aman",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_out_of_range",
+            "reason": "Nominal berada di luar batas aman.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "items_under_total_by_one",
+      "ref": "BL-01 Lampiran B, §4 N-4, §7.2",
+      "description": "Jumlah nominal item (99999) kurang 1 dari totalAmount grup (100000) sehingga menghasilkan VALID_WITH_REMAINDER dengan unallocatedAmount 1.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Rincian kurang satu dari total",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item kurang satu",
+            "amount": 99999,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID_WITH_REMAINDER",
+        "totalAmount": 100000,
+        "itemsTotal": 99999,
+        "unallocatedAmount": 1,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Rincian kurang satu dari total",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item kurang satu",
+              "amount": 99999,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "items_exceed_total_by_one",
+      "ref": "BL-01 Lampiran B, §4 N-4, §7.2, §10.3",
+      "description": "Jumlah nominal item (100001) lebih 1 dari totalAmount grup (100000) sehingga ditolak sebagai items_exceed_total dengan excessAmount 1.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Rincian lebih satu dari total",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item lebih satu",
+            "amount": 100001,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100001,
+        "unallocatedAmount": null,
+        "excessAmount": 1,
+        "errors": [
+          {
+            "code": "items_exceed_total",
+            "field": "items",
+            "excessAmount": 1
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "title_empty",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul berupa string kosong (0 code point) sehingga ditolak sebagai text_empty.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_empty",
+            "reason": "Teks tidak boleh kosong.",
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "title_whitespace_only",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul hanya berisi spasi U+0020 sehingga setelah di-trim menjadi kosong dan ditolak sebagai text_empty.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "   ",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_empty",
+            "reason": "Teks tidak boleh kosong.",
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "title_min_1_code_point",
+      "ref": "BL-01 Lampiran B, §7.1, §7.2",
+      "description": "Judul tepat pada batas minimum valid (1 code point) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "A",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "A",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "title_max_100_code_points",
+      "ref": "BL-01 Lampiran B, §7.1, §7.2",
+      "description": "Judul tepat pada batas maksimum valid (100 code point) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "title_101_code_points",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul melebihi batas maksimum (101 code point) sehingga ditolak sebagai text_too_long.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghija",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_too_long",
+            "reason": "Teks tidak boleh melebihi 100 karakter.",
+            "maxLength": 100,
+            "actualLength": 101,
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "title_100_emoji",
+      "ref": "BL-01 Lampiran B, §7.1, §7.2",
+      "description": "Judul tepat pada batas maksimum valid (100 emoji tunggal / 100 code point, 200 unit UTF-16) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "title_101_emoji",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul melebihi batas maksimum (101 emoji tunggal / 101 code point, 202 unit UTF-16) sehingga ditolak sebagai text_too_long.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_too_long",
+            "reason": "Teks tidak boleh melebihi 100 karakter.",
+            "maxLength": 100,
+            "actualLength": 101,
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "title_contains_tab",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul mengandung karakter tab (U+0009, kategori Unicode Cc) sehingga ditolak sebagai text_control_character.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Makan\tsiang",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_control_character",
+            "reason": "Teks tidak boleh mengandung karakter kontrol.",
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "title_multiple_spaces",
+      "ref": "BL-01 Lampiran B, §7.1, §7.2",
+      "description": "Judul dengan tiga spasi U+0020 berurutan (\"Makan   siang\") dilipat menjadi satu spasi (\"Makan siang\").",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Makan   siang",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Makan siang",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notes_null",
+      "ref": "BL-01 Lampiran B, §2.1, §7.1",
+      "description": "Catatan bernilai null sehingga sah dan tetap null di normalizedDraft.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Catatan null",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Catatan null",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notes_whitespace_only",
+      "ref": "BL-01 Lampiran B, §2.1, §7.1",
+      "description": "Catatan hanya berisi spasi U+0020 sehingga dinormalisasi menjadi null.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Catatan spasi saja",
+        "notes": "   ",
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Catatan spasi saja",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notes_max_500_code_points",
+      "ref": "BL-01 Lampiran B, §7.1, §7.2",
+      "description": "Catatan tepat pada batas maksimum valid (500 code point) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Catatan 500 code point",
+        "notes": "01abcdefgh02abcdefgh03abcdefgh04abcdefgh05abcdefgh06abcdefgh07abcdefgh08abcdefgh09abcdefgh10abcdefgh11abcdefgh12abcdefgh13abcdefgh14abcdefgh15abcdefgh16abcdefgh17abcdefgh18abcdefgh19abcdefgh20abcdefgh21abcdefgh22abcdefgh23abcdefgh24abcdefgh25abcdefgh26abcdefgh27abcdefgh28abcdefgh29abcdefgh30abcdefgh31abcdefgh32abcdefgh33abcdefgh34abcdefgh35abcdefgh36abcdefgh37abcdefgh38abcdefgh39abcdefgh40abcdefgh41abcdefgh42abcdefgh43abcdefgh44abcdefgh45abcdefgh46abcdefgh47abcdefgh48abcdefgh49abcdefgh50abcdefgh",
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Catatan 500 code point",
+          "notes": "01abcdefgh02abcdefgh03abcdefgh04abcdefgh05abcdefgh06abcdefgh07abcdefgh08abcdefgh09abcdefgh10abcdefgh11abcdefgh12abcdefgh13abcdefgh14abcdefgh15abcdefgh16abcdefgh17abcdefgh18abcdefgh19abcdefgh20abcdefgh21abcdefgh22abcdefgh23abcdefgh24abcdefgh25abcdefgh26abcdefgh27abcdefgh28abcdefgh29abcdefgh30abcdefgh31abcdefgh32abcdefgh33abcdefgh34abcdefgh35abcdefgh36abcdefgh37abcdefgh38abcdefgh39abcdefgh40abcdefgh41abcdefgh42abcdefgh43abcdefgh44abcdefgh45abcdefgh46abcdefgh47abcdefgh48abcdefgh49abcdefgh50abcdefgh",
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "notes_501_code_points",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Catatan melebihi batas maksimum (501 code point) sehingga ditolak sebagai text_too_long.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Catatan 501 code point",
+        "notes": "01abcdefgh02abcdefgh03abcdefgh04abcdefgh05abcdefgh06abcdefgh07abcdefgh08abcdefgh09abcdefgh10abcdefgh11abcdefgh12abcdefgh13abcdefgh14abcdefgh15abcdefgh16abcdefgh17abcdefgh18abcdefgh19abcdefgh20abcdefgh21abcdefgh22abcdefgh23abcdefgh24abcdefgh25abcdefgh26abcdefgh27abcdefgh28abcdefgh29abcdefgh30abcdefgh31abcdefgh32abcdefgh33abcdefgh34abcdefgh35abcdefgh36abcdefgh37abcdefgh38abcdefgh39abcdefgh40abcdefgh41abcdefgh42abcdefgh43abcdefgh44abcdefgh45abcdefgh46abcdefgh47abcdefgh48abcdefgh49abcdefgh50abcdefghx",
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_too_long",
+            "reason": "Teks tidak boleh melebihi 500 karakter.",
+            "maxLength": 500,
+            "actualLength": 501,
+            "field": "notes"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "category_valid_match",
+      "ref": "BL-01 Lampiran B, §5 K-2, K-3",
+      "description": "Kategori item cocok persis dengan daftar kategori untuk type expense (Makanan).",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Kategori cocok",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Kategori cocok",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "category_not_in_list",
+      "ref": "BL-01 Lampiran B, §5 K-3, §7.4",
+      "description": "Kategori item tidak ada di daftar kategori mana pun sehingga ditolak sebagai category_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Kategori tidak ada di daftar",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item kategori tidak valid",
+            "amount": 100000,
+            "category": "Tidak Ada"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "category_invalid",
+            "field": "items[0].category"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "category_wrong_type",
+      "ref": "BL-01 Lampiran B, §5 K-2, K-3, §7.4",
+      "description": "Kategori item ada di daftar income (Gaji) namun dipakai pada grup expense sehingga ditolak sebagai category_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Kategori beda jenis",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item kategori beda jenis",
+            "amount": 100000,
+            "category": "Gaji"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "category_invalid",
+            "field": "items[0].category"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "draft_empty_items",
+      "ref": "BL-01 Lampiran B, §7.2, §7.3 V-3",
+      "description": "Draft dengan array items kosong sehingga sah sebagai VALID_WITH_REMAINDER dan seluruh totalAmount menjadi unallocatedAmount.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Draft tanpa item",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "VALID_WITH_REMAINDER",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Draft tanpa item",
+          "notes": null,
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "draft_forbidden_user_id",
+      "ref": "BL-01 Lampiran B, §1.3, §7.3 V-5, §7.4",
+      "description": "Draft memuat field terlarang userId sehingga ditolak sebagai forbidden_field.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "userId": "00000000-0000-4000-8000-000000000001",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Field terlarang userId",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "forbidden_field",
+            "field": "userId"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "draft_forbidden_display_no",
+      "ref": "BL-01 Lampiran B, §1.3, §7.3 V-5, §7.4",
+      "description": "Draft memuat field terlarang displayNo sehingga ditolak sebagai forbidden_field.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "displayNo": 1,
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Field terlarang displayNo",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "forbidden_field",
+            "field": "displayNo"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "draft_forbidden_request_id",
+      "ref": "BL-01 Lampiran B, §1.3, §7.3 V-5, §7.4",
+      "description": "Draft memuat field terlarang requestId sehingga ditolak sebagai forbidden_field.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "requestId": "0d9c8b7a-6f5e-4d3c-a2b1-0f9e8d7c6b5a",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Field terlarang requestId",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "forbidden_field",
+            "field": "requestId"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "draft_duplicate_item_id",
+      "ref": "BL-01 Lampiran B, §3.4 I-5, §7.3 V-4, §7.4",
+      "description": "Dua item dalam satu draft memiliki UUID yang sama sehingga item kedua ditolak sebagai duplicate_item_id.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "UUID item ganda",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item pertama",
+            "amount": 60000,
+            "category": "Makanan"
+          },
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item kedua",
+            "amount": 40000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "duplicate_item_id",
+            "field": "items[1].id"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "date_today",
+      "ref": "BL-01 Lampiran B, §6 D-4, D-7",
+      "description": "Tanggal transaksi tepat sama dengan today (2026-12-14) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Tanggal hari ini",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Tanggal hari ini",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "date_yesterday",
+      "ref": "BL-01 Lampiran B, §6 D-4, D-5, D-7",
+      "description": "Tanggal transaksi satu hari sebelum today (2026-12-13) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-13",
+        "title": "Tanggal kemarin",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-13",
+          "title": "Tanggal kemarin",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "date_tomorrow",
+      "ref": "BL-01 Lampiran B, §6 D-4, D-7, §7.4",
+      "description": "Tanggal transaksi satu hari setelah today (2026-12-15) sehingga ditolak sebagai date_in_future.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-15",
+        "title": "Tanggal besok",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "date_in_future",
+            "reason": "Tanggal transaksi tidak boleh melebihi hari ini.",
+            "field": "transactionDate"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "date_equal_tracking_start",
+      "ref": "BL-01 Lampiran B, §6 D-5, D-7",
+      "description": "Tanggal transaksi tepat sama dengan trackingStartDate (2026-12-01) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-01",
+        "title": "Tanggal sama dengan mulai pencatatan",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-01",
+          "title": "Tanggal sama dengan mulai pencatatan",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "date_before_tracking_start",
+      "ref": "BL-01 Lampiran B, §6 D-5, D-7, §7.4",
+      "description": "Tanggal transaksi satu hari sebelum trackingStartDate (2026-11-30) sehingga ditolak sebagai date_before_tracking_start.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-11-30",
+        "title": "Tanggal sebelum mulai pencatatan",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "date_before_tracking_start",
+            "reason": "Tanggal transaksi tidak boleh sebelum tanggal mulai pencatatan.",
+            "field": "transactionDate"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "date_nonexistent_calendar",
+      "ref": "BL-01 Lampiran B, §6 D-1, D-2, §7.4",
+      "description": "Tanggal berformat YYYY-MM-DD tetapi bukan tanggal kalender nyata (2026-02-30) sehingga ditolak sebagai date_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-02-30",
+        "title": "Tanggal non-kalender",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "date_invalid",
+            "reason": "Tanggal harus berformat YYYY-MM-DD dan merupakan tanggal kalender yang valid.",
+            "field": "transactionDate"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    },
+    {
+      "id": "date_invalid_format",
+      "ref": "BL-01 Lampiran B, §6 D-1, D-2, §7.4",
+      "description": "Tanggal tanpa zero-padding (2026-2-3) tidak sesuai format YYYY-MM-DD sehingga ditolak sebagai date_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-2-3",
+        "title": "Format tanggal longgar",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "date_invalid",
+            "reason": "Tanggal harus berformat YYYY-MM-DD dan merupakan tanggal kalender yang valid.",
+            "field": "transactionDate"
+          }
+        ],
+        "normalizedDraft": null
+      }
+    }
+  ]
+}
