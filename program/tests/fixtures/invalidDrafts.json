@@ -278,6 +278,34 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "type_invalid",
+      "ref": "BL-01 §2.1, §5 K-1, §7.4",
+      "description": "Nilai type di luar income/expense (\"transfer\") sehingga ditolak sebagai type_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "transfer",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Jenis transaksi tidak valid",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "type_invalid",
+            "field": "type"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
