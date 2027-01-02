@@ -176,6 +176,47 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "category_wrong_type",
+      "ref": "BL-01 §5 K-2, Lampiran B",
+      "description": "Kategori pemasukan (Gaji) dipakai pada grup pengeluaran (expense) sehingga ditolak sebagai category_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 300000,
+        "transactionDate": "2026-12-14",
+        "title": "Pengeluaran",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "bensin",
+            "amount": 150000,
+            "category": "Gaji"
+          },
+          {
+            "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+            "description": "makan",
+            "amount": 150000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 300000,
+        "itemsTotal": 300000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "category_invalid",
+            "field": "items[0].category"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
