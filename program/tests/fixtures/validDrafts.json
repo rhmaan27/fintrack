@@ -309,6 +309,51 @@
           ]
         }
       }
+    },
+    {
+      "id": "valid_needs_text_normalization",
+      "ref": "BL-01 §7.1, PRD skenario 99 & 102",
+      "description": "Spasi U+0020 di tepi/berurutan dilipat dan notes spasi saja diubah menjadi null.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 25000,
+        "transactionDate": "2026-12-14",
+        "title": "  Makan   siang ",
+        "notes": "   ",
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "  makan   siang ",
+            "amount": 25000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 25000,
+        "itemsTotal": 25000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 25000,
+          "transactionDate": "2026-12-14",
+          "title": "Makan siang",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "makan siang",
+              "amount": 25000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
     }
   ]
 }
