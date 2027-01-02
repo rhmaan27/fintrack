@@ -306,6 +306,34 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "id_invalid",
+      "ref": "BL-01 §2.1, §7.3 V-4, §7.4",
+      "description": "UUID grup tidak sesuai format sehingga ditolak sebagai id_invalid.",
+      "draft": {
+        "id": "bukan-uuid",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "UUID grup tidak valid",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "id_invalid",
+            "field": "id"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
