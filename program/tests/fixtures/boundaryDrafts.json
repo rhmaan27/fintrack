@@ -1,0 +1,55 @@
+{
+  "schemaVersion": "1.1",
+  "source": "BL-01-transaction-contract.md",
+  "context": {
+    "today": "2026-12-14",
+    "trackingStartDate": "2026-12-01"
+  },
+  "cases": [
+    {
+      "id": "max_safe_total_and_item",
+      "ref": "BL-01 Lampiran B",
+      "description": "Nominal grup dan satu item tepat pada batas Number.MAX_SAFE_INTEGER (9007199254740991) sehingga tetap VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 9007199254740991,
+        "transactionDate": "2026-12-14",
+        "title": "Batas maksimum aman",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item maksimum",
+            "amount": 9007199254740991,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 9007199254740991,
+        "itemsTotal": 9007199254740991,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 9007199254740991,
+          "transactionDate": "2026-12-14",
+          "title": "Batas maksimum aman",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item maksimum",
+              "amount": 9007199254740991,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
