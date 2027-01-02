@@ -692,6 +692,51 @@
           ]
         }
       }
+    },
+    {
+      "id": "notes_null",
+      "ref": "BL-01 Lampiran B, §2.1, §7.1",
+      "description": "Catatan bernilai null sehingga sah dan tetap null di normalizedDraft.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Catatan null",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Catatan null",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
     }
   ]
 }
