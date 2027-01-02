@@ -207,6 +207,51 @@
           "items": []
         }
       }
+    },
+    {
+      "id": "manual_without_details",
+      "ref": "BL-01 §10.5",
+      "description": "Manual Form tanpa rincian membentuk satu item dari judul dan kategori pilihan.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 75000,
+        "transactionDate": "2026-12-14",
+        "title": "Isi pulsa",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "Isi pulsa",
+            "amount": 75000,
+            "category": "Tagihan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 75000,
+        "itemsTotal": 75000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 75000,
+          "transactionDate": "2026-12-14",
+          "title": "Isi pulsa",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "Isi pulsa",
+              "amount": 75000,
+              "category": "Tagihan"
+            }
+          ]
+        }
+      }
     }
   ]
 }
