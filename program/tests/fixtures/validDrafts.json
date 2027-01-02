@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "1.1",
+  "source": "BL-01-transaction-contract.md",
+  "context": {
+    "today": "2026-12-14",
+    "trackingStartDate": "2026-12-01"
+  },
+  "cases": [
+    {
+      "id": "smart_exact",
+      "ref": "BL-01 §10.1",
+      "description": "Smart Input pengeluaran dengan rincian tepat sama dengan totalAmount (VALID).",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 300000,
+        "transactionDate": "2026-12-14",
+        "title": "Pengeluaran",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "bensin",
+            "amount": 150000,
+            "category": "Transportasi"
+          },
+          {
+            "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+            "description": "makan",
+            "amount": 100000,
+            "category": "Makanan"
+          },
+          {
+            "id": "5e08d7a1-9b34-4f26-a1c7-d82e40b9f3c5",
+            "description": "nonton",
+            "amount": 50000,
+            "category": "Hiburan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 300000,
+        "itemsTotal": 300000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 300000,
+          "transactionDate": "2026-12-14",
+          "title": "Pengeluaran",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "bensin",
+              "amount": 150000,
+              "category": "Transportasi"
+            },
+            {
+              "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+              "description": "makan",
+              "amount": 100000,
+              "category": "Makanan"
+            },
+            {
+              "id": "5e08d7a1-9b34-4f26-a1c7-d82e40b9f3c5",
+              "description": "nonton",
+              "amount": 50000,
+              "category": "Hiburan"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
