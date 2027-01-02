@@ -973,6 +973,37 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "draft_empty_items",
+      "ref": "BL-01 Lampiran B, §7.2, §7.3 V-3",
+      "description": "Draft dengan array items kosong sehingga sah sebagai VALID_WITH_REMAINDER dan seluruh totalAmount menjadi unallocatedAmount.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Draft tanpa item",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "VALID_WITH_REMAINDER",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Draft tanpa item",
+          "notes": null,
+          "items": []
+        }
+      }
     }
   ]
 }
