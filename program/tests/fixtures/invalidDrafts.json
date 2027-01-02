@@ -217,6 +217,26 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "draft_not_object",
+      "ref": "BL-01 §7.4",
+      "description": "Draft bukan objek biasa (bernilai null) sehingga ditolak sebagai group_invalid.",
+      "draft": null,
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": null,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "group_invalid",
+            "field": "draft"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
