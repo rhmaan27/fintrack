@@ -1354,6 +1354,35 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "date_invalid_format",
+      "ref": "BL-01 Lampiran B, §6 D-1, D-2, §7.4",
+      "description": "Tanggal tanpa zero-padding (2026-2-3) tidak sesuai format YYYY-MM-DD sehingga ditolak sebagai date_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-2-3",
+        "title": "Format tanggal longgar",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "date_invalid",
+            "reason": "Tanggal harus berformat YYYY-MM-DD dan merupakan tanggal kalender yang valid.",
+            "field": "transactionDate"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
