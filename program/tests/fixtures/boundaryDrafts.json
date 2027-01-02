@@ -282,6 +282,51 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "items_under_total_by_one",
+      "ref": "BL-01 Lampiran B, §4 N-4, §7.2",
+      "description": "Jumlah nominal item (99999) kurang 1 dari totalAmount grup (100000) sehingga menghasilkan VALID_WITH_REMAINDER dengan unallocatedAmount 1.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Rincian kurang satu dari total",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item kurang satu",
+            "amount": 99999,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID_WITH_REMAINDER",
+        "totalAmount": 100000,
+        "itemsTotal": 99999,
+        "unallocatedAmount": 1,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Rincian kurang satu dari total",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item kurang satu",
+              "amount": 99999,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
     }
   ]
 }
