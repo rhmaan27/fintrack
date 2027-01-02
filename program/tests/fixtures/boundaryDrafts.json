@@ -363,6 +363,35 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "title_empty",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul berupa string kosong (0 code point) sehingga ditolak sebagai text_empty.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_empty",
+            "reason": "Teks tidak boleh kosong.",
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
