@@ -176,6 +176,37 @@
           ]
         }
       }
+    },
+    {
+      "id": "smart_header_only",
+      "ref": "BL-01 §10.4",
+      "description": "Smart Input header saja dengan items kosong; seluruh nominal menjadi unallocatedAmount.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "income",
+        "totalAmount": 5000000,
+        "transactionDate": "2026-12-14",
+        "title": "Pemasukan",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "VALID_WITH_REMAINDER",
+        "totalAmount": 5000000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 5000000,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "income",
+          "totalAmount": 5000000,
+          "transactionDate": "2026-12-14",
+          "title": "Pemasukan",
+          "notes": null,
+          "items": []
+        }
+      }
     }
   ]
 }
