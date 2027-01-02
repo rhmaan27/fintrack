@@ -252,6 +252,63 @@
           ]
         }
       }
+    },
+    {
+      "id": "income_with_items_and_notes",
+      "ref": "BL-01 §2.1, §5 K-2",
+      "description": "Pemasukan ber-rincian dengan kategori income valid dan catatan teks non-null.",
+      "draft": {
+        "id": "d4e5f6a7-8b9c-4d0e-8f1a-2b3c4d5e6f70",
+        "type": "income",
+        "totalAmount": 5000000,
+        "transactionDate": "2026-12-10",
+        "title": "Gaji bulan Desember",
+        "notes": "Ditransfer ke rekening utama.",
+        "items": [
+          {
+            "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+            "description": "Gaji pokok",
+            "amount": 4500000,
+            "category": "Gaji"
+          },
+          {
+            "id": "f2a3b4c5-d6e7-4f8a-9b0c-1d2e3f4a5b6c",
+            "description": "Bonus akhir tahun",
+            "amount": 500000,
+            "category": "Bonus"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 5000000,
+        "itemsTotal": 5000000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "d4e5f6a7-8b9c-4d0e-8f1a-2b3c4d5e6f70",
+          "type": "income",
+          "totalAmount": 5000000,
+          "transactionDate": "2026-12-10",
+          "title": "Gaji bulan Desember",
+          "notes": "Ditransfer ke rekening utama.",
+          "items": [
+            {
+              "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+              "description": "Gaji pokok",
+              "amount": 4500000,
+              "category": "Gaji"
+            },
+            {
+              "id": "f2a3b4c5-d6e7-4f8a-9b0c-1d2e3f4a5b6c",
+              "description": "Bonus akhir tahun",
+              "amount": 500000,
+              "category": "Bonus"
+            }
+          ]
+        }
+      }
     }
   ]
 }
