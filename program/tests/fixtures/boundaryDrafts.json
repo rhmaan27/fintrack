@@ -327,6 +327,42 @@
           ]
         }
       }
+    },
+    {
+      "id": "items_exceed_total_by_one",
+      "ref": "BL-01 Lampiran B, §4 N-4, §7.2, §10.3",
+      "description": "Jumlah nominal item (100001) lebih 1 dari totalAmount grup (100000) sehingga ditolak sebagai items_exceed_total dengan excessAmount 1.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Rincian lebih satu dari total",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item lebih satu",
+            "amount": 100001,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100001,
+        "unallocatedAmount": null,
+        "excessAmount": 1,
+        "errors": [
+          {
+            "code": "items_exceed_total",
+            "field": "items",
+            "excessAmount": 1
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
