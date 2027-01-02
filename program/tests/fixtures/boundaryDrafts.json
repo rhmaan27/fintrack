@@ -50,6 +50,48 @@
           ]
         }
       }
+    },
+    {
+      "id": "two_items_max_safe_exceed_total",
+      "ref": "BL-01 Lampiran B, §4 N-4",
+      "description": "Dua item bernominal MAX_SAFE_INTEGER pada grup MAX_SAFE_INTEGER menghasilkan itemsTotal null dan excessAmount 9007199254740991.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 9007199254740991,
+        "transactionDate": "2026-12-14",
+        "title": "Dua item batas maksimum",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item maksimum 1",
+            "amount": 9007199254740991,
+            "category": "Makanan"
+          },
+          {
+            "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+            "description": "item maksimum 2",
+            "amount": 9007199254740991,
+            "category": "Transportasi"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 9007199254740991,
+        "itemsTotal": null,
+        "unallocatedAmount": null,
+        "excessAmount": 9007199254740991,
+        "errors": [
+          {
+            "code": "items_exceed_total",
+            "field": "items",
+            "excessAmount": 9007199254740991
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
