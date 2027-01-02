@@ -1,0 +1,359 @@
+{
+  "schemaVersion": "1.1",
+  "source": "BL-01-transaction-contract.md",
+  "context": {
+    "today": "2026-12-14",
+    "trackingStartDate": "2026-12-01"
+  },
+  "cases": [
+    {
+      "id": "smart_exact",
+      "ref": "BL-01 §10.1",
+      "description": "Smart Input pengeluaran dengan rincian tepat sama dengan totalAmount (VALID).",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 300000,
+        "transactionDate": "2026-12-14",
+        "title": "Pengeluaran",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "bensin",
+            "amount": 150000,
+            "category": "Transportasi"
+          },
+          {
+            "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+            "description": "makan",
+            "amount": 100000,
+            "category": "Makanan"
+          },
+          {
+            "id": "5e08d7a1-9b34-4f26-a1c7-d82e40b9f3c5",
+            "description": "nonton",
+            "amount": 50000,
+            "category": "Hiburan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 300000,
+        "itemsTotal": 300000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 300000,
+          "transactionDate": "2026-12-14",
+          "title": "Pengeluaran",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "bensin",
+              "amount": 150000,
+              "category": "Transportasi"
+            },
+            {
+              "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+              "description": "makan",
+              "amount": 100000,
+              "category": "Makanan"
+            },
+            {
+              "id": "5e08d7a1-9b34-4f26-a1c7-d82e40b9f3c5",
+              "description": "nonton",
+              "amount": 50000,
+              "category": "Hiburan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "smart_with_remainder",
+      "ref": "BL-01 §10.2",
+      "description": "Smart Input pengeluaran dengan rincian kurang dari totalAmount (VALID_WITH_REMAINDER).",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 300000,
+        "transactionDate": "2026-12-14",
+        "title": "Pengeluaran",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "bensin",
+            "amount": 150000,
+            "category": "Transportasi"
+          },
+          {
+            "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+            "description": "makan",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID_WITH_REMAINDER",
+        "totalAmount": 300000,
+        "itemsTotal": 250000,
+        "unallocatedAmount": 50000,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 300000,
+          "transactionDate": "2026-12-14",
+          "title": "Pengeluaran",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "bensin",
+              "amount": 150000,
+              "category": "Transportasi"
+            },
+            {
+              "id": "c91b6f3e-2d0a-4a57-b4e8-13f5a8d0c6b2",
+              "description": "makan",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "smart_single_line",
+      "ref": "BL-01 §10.4",
+      "description": "Smart Input format satu baris menghasilkan satu grup dan satu item bernominal sama.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 25000,
+        "transactionDate": "2026-12-14",
+        "title": "Makan siang",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "makan siang",
+            "amount": 25000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 25000,
+        "itemsTotal": 25000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 25000,
+          "transactionDate": "2026-12-14",
+          "title": "Makan siang",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "makan siang",
+              "amount": 25000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "smart_header_only",
+      "ref": "BL-01 §10.4",
+      "description": "Smart Input header saja dengan items kosong; seluruh nominal menjadi unallocatedAmount.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "income",
+        "totalAmount": 5000000,
+        "transactionDate": "2026-12-14",
+        "title": "Pemasukan",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "VALID_WITH_REMAINDER",
+        "totalAmount": 5000000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 5000000,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "income",
+          "totalAmount": 5000000,
+          "transactionDate": "2026-12-14",
+          "title": "Pemasukan",
+          "notes": null,
+          "items": []
+        }
+      }
+    },
+    {
+      "id": "manual_without_details",
+      "ref": "BL-01 §10.5",
+      "description": "Manual Form tanpa rincian membentuk satu item dari judul dan kategori pilihan.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 75000,
+        "transactionDate": "2026-12-14",
+        "title": "Isi pulsa",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "Isi pulsa",
+            "amount": 75000,
+            "category": "Tagihan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 75000,
+        "itemsTotal": 75000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 75000,
+          "transactionDate": "2026-12-14",
+          "title": "Isi pulsa",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "Isi pulsa",
+              "amount": 75000,
+              "category": "Tagihan"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "income_with_items_and_notes",
+      "ref": "BL-01 §2.1, §5 K-2",
+      "description": "Pemasukan ber-rincian dengan kategori income valid dan catatan teks non-null.",
+      "draft": {
+        "id": "d4e5f6a7-8b9c-4d0e-8f1a-2b3c4d5e6f70",
+        "type": "income",
+        "totalAmount": 5000000,
+        "transactionDate": "2026-12-10",
+        "title": "Gaji bulan Desember",
+        "notes": "Ditransfer ke rekening utama.",
+        "items": [
+          {
+            "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+            "description": "Gaji pokok",
+            "amount": 4500000,
+            "category": "Gaji"
+          },
+          {
+            "id": "f2a3b4c5-d6e7-4f8a-9b0c-1d2e3f4a5b6c",
+            "description": "Bonus akhir tahun",
+            "amount": 500000,
+            "category": "Bonus"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 5000000,
+        "itemsTotal": 5000000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "d4e5f6a7-8b9c-4d0e-8f1a-2b3c4d5e6f70",
+          "type": "income",
+          "totalAmount": 5000000,
+          "transactionDate": "2026-12-10",
+          "title": "Gaji bulan Desember",
+          "notes": "Ditransfer ke rekening utama.",
+          "items": [
+            {
+              "id": "e1f2a3b4-c5d6-4e7f-8a9b-0c1d2e3f4a5b",
+              "description": "Gaji pokok",
+              "amount": 4500000,
+              "category": "Gaji"
+            },
+            {
+              "id": "f2a3b4c5-d6e7-4f8a-9b0c-1d2e3f4a5b6c",
+              "description": "Bonus akhir tahun",
+              "amount": 500000,
+              "category": "Bonus"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "valid_needs_text_normalization",
+      "ref": "BL-01 §7.1, PRD skenario 99 & 102",
+      "description": "Spasi U+0020 di tepi/berurutan dilipat dan notes spasi saja diubah menjadi null.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 25000,
+        "transactionDate": "2026-12-14",
+        "title": "  Makan   siang ",
+        "notes": "   ",
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "  makan   siang ",
+            "amount": 25000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 25000,
+        "itemsTotal": 25000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 25000,
+          "transactionDate": "2026-12-14",
+          "title": "Makan siang",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "makan siang",
+              "amount": 25000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
