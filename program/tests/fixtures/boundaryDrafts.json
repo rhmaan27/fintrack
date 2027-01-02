@@ -224,6 +224,35 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "amount_string",
+      "ref": "BL-01 Lampiran B, §4 N-2",
+      "description": "Nominal grup berupa string (\"300\") sehingga ditolak sebagai amount_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": "300",
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal string",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_invalid",
+            "reason": "Nominal harus berupa bilangan bulat.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
