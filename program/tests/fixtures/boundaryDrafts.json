@@ -827,6 +827,37 @@
           ]
         }
       }
+    },
+    {
+      "id": "notes_501_code_points",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Catatan melebihi batas maksimum (501 code point) sehingga ditolak sebagai text_too_long.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Catatan 501 code point",
+        "notes": "01abcdefgh02abcdefgh03abcdefgh04abcdefgh05abcdefgh06abcdefgh07abcdefgh08abcdefgh09abcdefgh10abcdefgh11abcdefgh12abcdefgh13abcdefgh14abcdefgh15abcdefgh16abcdefgh17abcdefgh18abcdefgh19abcdefgh20abcdefgh21abcdefgh22abcdefgh23abcdefgh24abcdefgh25abcdefgh26abcdefgh27abcdefgh28abcdefgh29abcdefgh30abcdefgh31abcdefgh32abcdefgh33abcdefgh34abcdefgh35abcdefgh36abcdefgh37abcdefgh38abcdefgh39abcdefgh40abcdefgh41abcdefgh42abcdefgh43abcdefgh44abcdefgh45abcdefgh46abcdefgh47abcdefgh48abcdefgh49abcdefgh50abcdefghx",
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_too_long",
+            "reason": "Teks tidak boleh melebihi 500 karakter.",
+            "maxLength": 500,
+            "actualLength": 501,
+            "field": "notes"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
