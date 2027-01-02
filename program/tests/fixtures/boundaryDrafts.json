@@ -587,6 +587,37 @@
           ]
         }
       }
+    },
+    {
+      "id": "title_101_emoji",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul melebihi batas maksimum (101 emoji tunggal / 101 code point, 202 unit UTF-16) sehingga ditolak sebagai text_too_long.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀😃😄😁😆😅😂🤣😊😇😀",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_too_long",
+            "reason": "Teks tidak boleh melebihi 100 karakter.",
+            "maxLength": 100,
+            "actualLength": 101,
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
