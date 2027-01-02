@@ -23,3 +23,6 @@ desktop.ini
 # Editor
 .vscode/
 .idea/
+
+# Build output
+program/dist/
