@@ -782,6 +782,51 @@
           ]
         }
       }
+    },
+    {
+      "id": "notes_max_500_code_points",
+      "ref": "BL-01 Lampiran B, §7.1, §7.2",
+      "description": "Catatan tepat pada batas maksimum valid (500 code point) sehingga menghasilkan VALID.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Catatan 500 code point",
+        "notes": "01abcdefgh02abcdefgh03abcdefgh04abcdefgh05abcdefgh06abcdefgh07abcdefgh08abcdefgh09abcdefgh10abcdefgh11abcdefgh12abcdefgh13abcdefgh14abcdefgh15abcdefgh16abcdefgh17abcdefgh18abcdefgh19abcdefgh20abcdefgh21abcdefgh22abcdefgh23abcdefgh24abcdefgh25abcdefgh26abcdefgh27abcdefgh28abcdefgh29abcdefgh30abcdefgh31abcdefgh32abcdefgh33abcdefgh34abcdefgh35abcdefgh36abcdefgh37abcdefgh38abcdefgh39abcdefgh40abcdefgh41abcdefgh42abcdefgh43abcdefgh44abcdefgh45abcdefgh46abcdefgh47abcdefgh48abcdefgh49abcdefgh50abcdefgh",
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item valid",
+            "amount": 100000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 100000,
+          "transactionDate": "2026-12-14",
+          "title": "Catatan 500 code point",
+          "notes": "01abcdefgh02abcdefgh03abcdefgh04abcdefgh05abcdefgh06abcdefgh07abcdefgh08abcdefgh09abcdefgh10abcdefgh11abcdefgh12abcdefgh13abcdefgh14abcdefgh15abcdefgh16abcdefgh17abcdefgh18abcdefgh19abcdefgh20abcdefgh21abcdefgh22abcdefgh23abcdefgh24abcdefgh25abcdefgh26abcdefgh27abcdefgh28abcdefgh29abcdefgh30abcdefgh31abcdefgh32abcdefgh33abcdefgh34abcdefgh35abcdefgh36abcdefgh37abcdefgh38abcdefgh39abcdefgh40abcdefgh41abcdefgh42abcdefgh43abcdefgh44abcdefgh45abcdefgh46abcdefgh47abcdefgh48abcdefgh49abcdefgh50abcdefgh",
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "item valid",
+              "amount": 100000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
     }
   ]
 }
