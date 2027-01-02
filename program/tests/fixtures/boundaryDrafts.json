@@ -166,6 +166,35 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "amount_negative",
+      "ref": "BL-01 Lampiran B, §4 N-1",
+      "description": "Nominal grup bernilai negatif (-1) sehingga ditolak sebagai amount_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": -1,
+        "transactionDate": "2026-12-14",
+        "title": "Batas nominal negatif",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": null,
+        "itemsTotal": 0,
+        "unallocatedAmount": null,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "amount_invalid",
+            "reason": "Nominal minimal 1.",
+            "field": "totalAmount"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
