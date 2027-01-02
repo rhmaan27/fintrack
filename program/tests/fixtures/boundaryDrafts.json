@@ -1296,6 +1296,35 @@
           ]
         }
       }
+    },
+    {
+      "id": "date_before_tracking_start",
+      "ref": "BL-01 Lampiran B, §6 D-5, D-7, §7.4",
+      "description": "Tanggal transaksi satu hari sebelum trackingStartDate (2026-11-30) sehingga ditolak sebagai date_before_tracking_start.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-11-30",
+        "title": "Tanggal sebelum mulai pencatatan",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "date_before_tracking_start",
+            "reason": "Tanggal transaksi tidak boleh sebelum tanggal mulai pencatatan.",
+            "field": "transactionDate"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
