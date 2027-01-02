@@ -618,6 +618,35 @@
         ],
         "normalizedDraft": null
       }
+    },
+    {
+      "id": "title_contains_tab",
+      "ref": "BL-01 Lampiran B, §7.1, §7.4",
+      "description": "Judul mengandung karakter tab (U+0009, kategori Unicode Cc) sehingga ditolak sebagai text_control_character.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Makan\tsiang",
+        "notes": null,
+        "items": []
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 0,
+        "unallocatedAmount": 100000,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "text_control_character",
+            "reason": "Teks tidak boleh mengandung karakter kontrol.",
+            "field": "title"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
