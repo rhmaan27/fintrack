@@ -131,6 +131,51 @@
           ]
         }
       }
+    },
+    {
+      "id": "smart_single_line",
+      "ref": "BL-01 §10.4",
+      "description": "Smart Input format satu baris menghasilkan satu grup dan satu item bernominal sama.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 25000,
+        "transactionDate": "2026-12-14",
+        "title": "Makan siang",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "makan siang",
+            "amount": 25000,
+            "category": "Makanan"
+          }
+        ]
+      },
+      "expected": {
+        "status": "VALID",
+        "totalAmount": 25000,
+        "itemsTotal": 25000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [],
+        "normalizedDraft": {
+          "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+          "type": "expense",
+          "totalAmount": 25000,
+          "transactionDate": "2026-12-14",
+          "title": "Makan siang",
+          "notes": null,
+          "items": [
+            {
+              "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+              "description": "makan siang",
+              "amount": 25000,
+              "category": "Makanan"
+            }
+          ]
+        }
+      }
     }
   ]
 }
