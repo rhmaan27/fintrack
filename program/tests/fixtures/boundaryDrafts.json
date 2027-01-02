@@ -903,6 +903,41 @@
           ]
         }
       }
+    },
+    {
+      "id": "category_not_in_list",
+      "ref": "BL-01 Lampiran B, §5 K-3, §7.4",
+      "description": "Kategori item tidak ada di daftar kategori mana pun sehingga ditolak sebagai category_invalid.",
+      "draft": {
+        "id": "b2f4a6c8-1e3d-4b5f-8a7c-9d0e1f2a3b4c",
+        "type": "expense",
+        "totalAmount": 100000,
+        "transactionDate": "2026-12-14",
+        "title": "Kategori tidak ada di daftar",
+        "notes": null,
+        "items": [
+          {
+            "id": "a7d2e4b0-5c1f-4e88-8b3a-6f9d1c2e7a40",
+            "description": "item kategori tidak valid",
+            "amount": 100000,
+            "category": "Tidak Ada"
+          }
+        ]
+      },
+      "expected": {
+        "status": "INVALID",
+        "totalAmount": 100000,
+        "itemsTotal": 100000,
+        "unallocatedAmount": 0,
+        "excessAmount": 0,
+        "errors": [
+          {
+            "code": "category_invalid",
+            "field": "items[0].category"
+          }
+        ],
+        "normalizedDraft": null
+      }
     }
   ]
 }
